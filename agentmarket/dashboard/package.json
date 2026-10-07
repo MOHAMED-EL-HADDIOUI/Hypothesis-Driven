@@ -1,0 +1,6 @@
+{
+  "name": "observatory",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Static Market Observatory (no build step)"
+}

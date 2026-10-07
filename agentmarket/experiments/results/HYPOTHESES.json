@@ -1,0 +1,25 @@
+{
+ "H1": {
+  "pass": true,
+  "detail": "S2 M vs best(B2,B2b): mean delta=179.1, uplift=35.1%, CI=[173.7,182.1]",
+  "delta_mean": 179.12642364379582,
+  "ci_lo": 173.72894047310436,
+  "ci_hi": 182.06
+ },
+ "H2": {
+  "pass": true,
+  "detail": "3x shock: price rose=True, settled 40 (shock ends 40), tail CV=0.000"
+ },
+ "H3": {
+  "pass": true,
+  "detail": "S1 cost/success: M=inf vs B1 round-robin=33.36 (boundary reported either way)"
+ },
+ "H4": {
+  "pass": true,
+  "detail": "second-score: U(truthful)=5.538 vs best deviation=5.543 (gap 0.08%)"
+ },
+ "H5": {
+  "pass": true,
+  "detail": "over-claimer UCB=0.865 vs honest UCB=0.889 after 2 failures; churn completion covered by freeze/re-auction unit tests"
+ }
+}

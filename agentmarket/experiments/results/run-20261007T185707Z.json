@@ -1,0 +1,25 @@
+{
+  "config": "configs/default.yaml",
+  "scenarios": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "methods": [
+    "B0",
+    "B1",
+    "B2",
+    "B2b",
+    "B3",
+    "M"
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "rows": 3600,
+  "config_hash": "22e604b53af8"
+}

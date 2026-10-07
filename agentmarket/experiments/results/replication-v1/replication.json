@@ -1,0 +1,56 @@
+{
+ "meta": {
+  "original_seed": 1,
+  "replication": "rep-v1 seed=7",
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "pool_size": 200
+ },
+ "results": {
+  "default": {
+   "original": {
+    "label": "default/original",
+    "delta_mean": 885.0084594934535,
+    "uplift": 0.35056485590690467,
+    "ci_lo": 884.980494399172,
+    "ci_hi": 885.0496608467887,
+    "uplift_note": "uplift vs base reported in REPLICATION.md",
+    "pass": true
+   },
+   "replication": {
+    "label": "default/replication",
+    "delta_mean": 884.9979148544704,
+    "uplift": 0.3505647830730362,
+    "ci_lo": 884.9478792449045,
+    "ci_hi": 885.0505125089833,
+    "uplift_note": "uplift vs base reported in REPLICATION.md",
+    "pass": true
+   }
+  },
+  "selected-c079": {
+   "original": {
+    "label": "selected-c079/original",
+    "delta_mean": 885.0084594934535,
+    "uplift": 0.35056485590690467,
+    "ci_lo": 884.980494399172,
+    "ci_hi": 885.0496608467887,
+    "uplift_note": "uplift vs base reported in REPLICATION.md",
+    "pass": true
+   },
+   "replication": {
+    "label": "selected-c079/replication",
+    "delta_mean": 884.9979148544704,
+    "uplift": 0.3505647830730362,
+    "ci_lo": 884.9478792449045,
+    "ci_hi": 885.0505125089833,
+    "uplift_note": "uplift vs base reported in REPLICATION.md",
+    "pass": true
+   }
+  }
+ }
+}

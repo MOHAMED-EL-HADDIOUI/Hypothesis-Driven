@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentMarket Observatory</title>
+<style>
+:root{--bg:#0b0e14;--surface:#151a24;--text:#e6e9f0;--muted:#8b93a7;--accent:#6366f1;--up:#60a5fa;--down:#fb923c;--radius:8px}
+[data-theme="light"]{--bg:#f6f7fb;--surface:#ffffff;--text:#141824;--muted:#5b6376}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;margin:0}
+header,.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.card{background:var(--surface);border:1px solid #2a3140;border-radius:var(--radius);padding:12px}
+.card h3{margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:600}
+.num{font-family:"JetBrains Mono",monospace;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #2a3140;padding:6px;text-align:left}
+#tape{max-height:220px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:12px}
+.up{color:var(--up)}.down{color:var(--down)}
+button,select,input{background:var(--surface);color:var(--text);border:1px solid #2a3140;border-radius:var(--radius);padding:6px 10px}
+</style>
+</head>
+<body>
+<header><h1>AgentMarket Observatory</h1><p>Live market tape · auction replay · agents · ledger</p></header>
+<div class="wrap">
+<h2>Skill prices</h2><div class="grid" id="prices"></div>
+<h2>KPI</h2><div class="grid" id="kpis"></div>
+<h2>Auction inspector (replay)</h2>
+<div><select id="tasksel" aria-label="task"></select> <button id="replay">Replay</button></div>
+<div class="card"><div id="auction"></div></div>
+<h2>Agents</h2><div class="grid" id="agents"></div>
+<h2>Event tape</h2><div class="card"><div id="tape" aria-label="event tape"></div></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

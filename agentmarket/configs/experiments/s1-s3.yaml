@@ -1,0 +1,12 @@
+# Experiments S1-S3: homogeneous boundary, heterogeneous market, demand shock.
+# Run: python -m agentmarket.sim.run --scenario S1 --scenario S2 --scenario S3
+run:
+  mode: sim
+  name: s1-s3
+
+scenarios: [S1, S2, S3]
+methods: [B0, B1, B2, B2b, B3, M]
+seeds: [1, 2, 3, 4, 5]
+tasks_per_scenario: 40
+
+weights: {quality: 1.0, cost: 0.5, time: 0.002}

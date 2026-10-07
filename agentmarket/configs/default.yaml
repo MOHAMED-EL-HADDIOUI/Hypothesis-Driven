@@ -1,0 +1,87 @@
+# AgentMarket Default Configuration
+# See agentmarket-build-spec.md §16 for full reference
+
+run:
+  seed: 1
+  mode: sim  # sim | live
+  name: "default_run"
+
+# Auction scoring weights
+weights:
+  quality: 1.0    # w_q: weight for quality
+  cost: 0.5       # w_c: weight for cost
+  time: 0.002     # w_t: weight for time/eta
+
+auction:
+  window_s: 5               # Auction window duration in seconds
+  min_bidders: 2            # Minimum bidders to clear
+  max_reauctions: 2         # Maximum re-auction attempts
+  repost_budget_bump: 0.10  # 10% budget increase on repost
+  fast_path_queue: 3        # Queue length threshold for fast path
+
+stake:
+  rate: 0.15  # stake = rate * pay * uncertainty_factor
+
+payment:
+  q_target: 0.9  # Target quality for full payment
+
+reputation:
+  gamma: 0.98           # Decay factor (~50 effective observations)
+  prior_strength_k: 4   # Strength of capability card prior
+  ucb_c: 1.0            # UCB exploration parameter
+
+pricing:
+  eta: 0.15             # Step size for price updates
+  ema: 0.7              # Exponential moving average factor
+  lo: 0.2               # Minimum price
+  hi: 5.0               # Maximum price
+  epoch_s: 60           # Epoch duration in seconds
+
+resource_pricing:
+  kappa: 0.5            # Congestion price sensitivity
+  target_util: 0.7      # Target utilization
+
+money:
+  total_supply: 1000000
+  agent_grant: 1000
+  demurrage_rate: 0.01
+  demurrage_threshold: 5000
+  balance_cap: 20000
+
+audit:
+  p_audit: 0.10         # 10% audit probability
+  disagreement_flag: 0.2  # Flag threshold for judge disagreement
+
+safety:
+  max_usd_per_task: 0.50
+  max_usd_per_run: 25
+  kill_switch: true
+
+# Model tier mappings (to be filled with actual model IDs)
+tiers:
+  tiny: "gpt-4o-mini"    # Cheap, fast, lower quality
+  small: "gpt-4o-mini"   # Good for specific tasks
+  mid: "gpt-4o"          # Balanced quality/cost
+  large: "gpt-4o"        # Best quality, expensive
+
+# Skills configuration
+skills:
+  - sql
+  - extraction
+  - summarization
+  - code
+
+# Database
+database:
+  url: "${DATABASE_URL:-postgresql+asyncpg://agentmarket:agentmarket@localhost:5432/agentmarket}"
+  pool_size: 20
+  max_overflow: 10
+
+# Redis
+redis:
+  url: "${REDIS_URL:-redis://localhost:6379}"
+
+# Logging
+logging:
+  level: INFO
+  format: "structured"  # structured | simple

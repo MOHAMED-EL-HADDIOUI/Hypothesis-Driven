@@ -1,0 +1,13 @@
+# Experiments S4-S5: agent churn and adversaries (over-claimer, colluders,
+# judge-gamer). Churn/freeze covered by lifecycle + risk unit tests; S5 runs
+# adversarial task markers through the risk monitor.
+run:
+  mode: sim
+  name: s4-s5
+
+scenarios: [S4, S5]
+methods: [M]
+seeds: [1, 2, 3, 4, 5]
+tasks_per_scenario: 40
+
+weights: {quality: 1.0, cost: 0.5, time: 0.002}

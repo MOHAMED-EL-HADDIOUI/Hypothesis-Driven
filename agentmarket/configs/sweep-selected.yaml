@@ -1,0 +1,75 @@
+# AgentMarket sweep-selected configuration (simulation evidence, 2026-10-07)
+# Source: experiments/results/sweep-v1 (108 configs, SWEEP.md).
+# Selection rule: max H1 uplift inside feasible region, ties -> spec defaults.
+# Change vs configs/default.yaml: q_min 0.7 -> 0.5 ONLY. All else identical.
+# Status: candidate for live phase; protocol NOT frozen (see §17 decisions).
+
+run:
+  seed: 1
+  mode: sim
+  name: "sweep_selected"
+
+weights:
+  quality: 1.0
+  cost: 0.5
+  time: 0.002
+
+auction:
+  window_s: 5
+  min_bidders: 2
+  max_reauctions: 2
+  repost_budget_bump: 0.10
+  fast_path_queue: 3
+
+stake:
+  rate: 0.15
+
+payment:
+  q_target: 0.9
+
+reputation:
+  gamma: 0.98
+  prior_strength_k: 4
+  ucb_c: 1.0
+
+pricing:
+  eta: 0.15
+  ema: 0.7
+  lo: 0.2
+  hi: 5.0
+  epoch_s: 60
+
+resource_pricing:
+  kappa: 0.5
+  target_util: 0.7
+
+money:
+  total_supply: 1000000
+  agent_grant: 1000
+  demurrage_rate: 0.01
+  demurrage_threshold: 5000
+  balance_cap: 20000
+
+audit:
+  p_audit: 0.10
+  disagreement_flag: 0.2
+
+safety:
+  max_usd_per_task: 0.50
+  max_usd_per_run: 25
+  kill_switch: true
+
+acceptance:
+  q_min: 0.5  # moved from 0.7 by sweep c079; task-level q_min elsewhere unchanged
+
+tiers:
+  tiny: "gpt-4o-mini"
+  small: "gpt-4o-mini"
+  mid: "gpt-4o"
+  large: "gpt-4o"
+
+skills:
+  - sql
+  - extraction
+  - summarization
+  - code

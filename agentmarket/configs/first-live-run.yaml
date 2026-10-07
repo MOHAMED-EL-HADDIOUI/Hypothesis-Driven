@@ -1,0 +1,33 @@
+# PROPOSED first live run (Stage 1 pilot) — PENDING SIGN-OFF, NOT executable.
+# Active fields are null on purpose: validation MUST fail until sign-off.
+# Proposed values live under `proposed:` and mean nothing until approved
+# into phase2_approval.yaml.
+
+mode: live
+benchmark: original-v1
+protocol_version: PROTOCOL_FREEZE.md#candidate
+seed: 1
+dry_run: false
+
+provider:
+  name: null
+
+models:
+  tiny: { provider: null, model: null }
+  small: { provider: null, model: null }
+  mid: { provider: null, model: null }
+  large: { provider: null, model: null }
+
+budget:
+  max_usd_per_run: 2
+  max_usd_total: 60
+
+# PROPOSED — PENDING SIGN-OFF (matrix B; see PHASE2_SIGNOFF.md §D/E):
+proposed:
+  matrix: B
+  tiny: { provider: openai, model: gpt-4o-mini }
+  small: { provider: anthropic, model: claude-haiku-4.5 }
+  mid: { provider: anthropic, model: claude-sonnet-5 }
+  large: { provider: openai, model: gpt-4o }
+  judge: { provider: anthropic, model: claude-sonnet-5 }
+  pricing_version: verify-before-purchase

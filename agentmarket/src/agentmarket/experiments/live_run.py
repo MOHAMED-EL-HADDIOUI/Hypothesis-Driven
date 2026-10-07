@@ -21,6 +21,7 @@ from agentmarket.agents.base import MarketView
 from agentmarket.agents.llm_agent import LLMAgent
 from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
 from agentmarket.core.models import CapabilityCard, Task
+from agentmarket.experiments.approval import NotApprovedError, load_approval, require_approval
 from agentmarket.experiments.benchmark_gate import verify_original_v1, verify_rep_v1
 from agentmarket.experiments.budget import BudgetGuard
 from agentmarket.experiments.manifest import build_manifest, config_hash_of
@@ -129,6 +130,10 @@ def main(argv: list[str] | None = None) -> int:
         cfg = yaml.safe_load(Path(args.config).read_text())
         cfg["mode"] = "live"
         require_live_ready(cfg)
+        try:
+            require_approval(load_approval())
+        except NotApprovedError as e:
+            raise LiveNotReadyError(str(e)) from e
         raise LiveNotReadyError("no provider adapter registered: live execution impossible in this build")
     tasks, version, checksum = load_benchmark(args.benchmark)
     tasks = tasks[: args.tasks]

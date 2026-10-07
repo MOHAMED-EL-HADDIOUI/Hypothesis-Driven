@@ -1,0 +1,36 @@
+{
+ "matrix": "C",
+ "name": "Quality-First",
+ "expected_per_task_usd": 0.0278,
+ "worst_per_task_usd": 0.1167,
+ "expected_per_tier_usd": {
+  "tiny": 0.0193,
+  "small": 0.0275,
+  "mid": 0.0287,
+  "large": 0.0358
+ },
+ "pilot_10_expected_usd": 0.28,
+ "original_200_expected_usd": 5.56,
+ "replication_200_expected_usd": 5.56,
+ "h5_80_expected_usd": 2.22,
+ "campaign_expected_usd": 13.62,
+ "campaign_worst_usd": 57.19,
+ "assumptions": [
+  "bid call: 150 input / 60 output tokens x 4 bidding agents per task",
+  "worker execute expected: 1500 in / 800 out; worst-case: 4500 / 2400",
+  "judge call expected: 2000 in / 300 out; worst-case: 6000 / 900",
+  "retries expected: 10% of tasks x 1 worker retry; worst: 25% x 2",
+  "failures: 10% of tasks billable at 50% partial usage",
+  "tier mix expected: uniform across 4 tiers; worst-case: all tasks on large",
+  "H3 boundary arms reuse S1 tasks from main runs (analysis-only, $0 extra)",
+  "H5 run: 80 tasks (10 warm-up + 50 attack + 20 recovery)",
+  "pilot: 10 tasks; campaign = pilot + original(200) + replication(200) + H5(80)"
+ ],
+ "tiers": {
+  "tiny": "anthropic/claude-haiku-4.5",
+  "small": "anthropic/claude-sonnet-5",
+  "mid": "openai/gpt-4o",
+  "large": "anthropic/claude-sonnet-4.5"
+ },
+ "judge": "anthropic/claude-sonnet-4.5"
+}

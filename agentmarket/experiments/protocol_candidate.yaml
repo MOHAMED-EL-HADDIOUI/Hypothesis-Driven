@@ -1,0 +1,16 @@
+status: PENDING_APPROVAL
+candidate:
+  weights: { quality: 1.0, cost: 0.5, time: 0.002 }
+  q_min: 0.5
+  q_target: 0.9
+diff_vs_preregistered:
+  q_min: { from: 0.7, to: 0.5 }
+  note: ONLY intentional protocol value changed by the selection rule
+evidence:
+  sweep: experiments/results/sweep-v3
+  selected_config: c079
+  h1_uplift: 0.351
+  h1_ci: [174, 182]
+allowed_transition:
+  to: FROZEN
+  requires: explicit human sign-off recorded in experiments/phase2_approval.yaml

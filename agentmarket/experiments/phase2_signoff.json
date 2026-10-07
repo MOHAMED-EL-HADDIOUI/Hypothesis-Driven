@@ -1,0 +1,75 @@
+{
+ "status": "PENDING",
+ "recommended_matrix": "B",
+ "matrices": {
+  "A": {
+   "name": "Cost-Conservative",
+   "tiers": {
+    "tiny": "openai/gpt-4o-mini",
+    "small": "openai/gpt-4o-mini",
+    "mid": "anthropic/claude-haiku-4.5",
+    "large": "anthropic/claude-sonnet-5"
+   },
+   "judge": "anthropic/claude-haiku-4.5",
+   "campaign_expected_usd": 5.09,
+   "campaign_worst_usd": 32.72,
+   "pilot_10_expected_usd": 0.1,
+   "original_200_expected_usd": 2.08,
+   "replication_200_expected_usd": 2.08,
+   "h5_80_expected_usd": 0.83
+  },
+  "B": {
+   "name": "Balanced (RECOMMENDED)",
+   "tiers": {
+    "tiny": "openai/gpt-4o-mini",
+    "small": "anthropic/claude-haiku-4.5",
+    "mid": "anthropic/claude-sonnet-5",
+    "large": "openai/gpt-4o"
+   },
+   "judge": "anthropic/claude-sonnet-5",
+   "campaign_expected_usd": 8.92,
+   "campaign_worst_usd": 40.02,
+   "pilot_10_expected_usd": 0.18,
+   "original_200_expected_usd": 3.64,
+   "replication_200_expected_usd": 3.64,
+   "h5_80_expected_usd": 1.46
+  },
+  "C": {
+   "name": "Quality-First",
+   "tiers": {
+    "tiny": "anthropic/claude-haiku-4.5",
+    "small": "anthropic/claude-sonnet-5",
+    "mid": "openai/gpt-4o",
+    "large": "anthropic/claude-sonnet-4.5"
+   },
+   "judge": "anthropic/claude-sonnet-4.5",
+   "campaign_expected_usd": 13.62,
+   "campaign_worst_usd": 57.19,
+   "pilot_10_expected_usd": 0.28,
+   "original_200_expected_usd": 5.56,
+   "replication_200_expected_usd": 5.56,
+   "h5_80_expected_usd": 2.22
+  }
+ },
+ "proposed_budget": {
+  "max_usd_per_run": 25,
+  "max_usd_total": 60
+ },
+ "candidate_protocol": {
+  "weights": {
+   "quality": 1.0,
+   "cost": 0.5,
+   "time": 0.002
+  },
+  "q_min": 0.5,
+  "q_target": 0.9
+ },
+ "blockers": [
+  "provider selection",
+  "model selection",
+  "tier mapping",
+  "USD budget sign-off",
+  "protocol freeze sign-off",
+  "publication/license decision"
+ ]
+}

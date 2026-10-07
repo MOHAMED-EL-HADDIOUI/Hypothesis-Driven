@@ -1,0 +1,19 @@
+status: PENDING
+# Auditable boundary between recommendation and authorization.
+# ALL fields must be true before live execution is allowed.
+# Edit ONLY by explicit human sign-off (record date + approver in signoff_log).
+provider:
+  approved: false
+models:
+  approved: false
+tier_mapping:
+  approved: false
+budget:
+  approved: false
+protocol:
+  approved: false
+publication:
+  approved: false
+license:
+  approved: false
+signoff_log: []

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
+from agentmarket.experiments.approval import is_fully_approved, is_protocol_approved, load_approval
 from agentmarket.experiments.benchmark_gate import (
     BenchmarkBlockedError,
     verify_original_v1,
@@ -121,18 +122,29 @@ def run_checks(include_heavy: bool = True) -> dict[str, Any]:
     external = {"provider selection", "model selection", "tier mapping",
                 "USD budget sign-off", "protocol freeze sign-off",
                 "publication/license decision"}
+    technical_ok = all(c["status"] == "ok" for c in checks
+                       if c["name"] not in external and c["status"] != "skipped")
+    try:
+        manifest = load_approval()
+    except Exception:
+        manifest = {"status": "PENDING"}
+    scientific_signoff = bool(is_protocol_approved(manifest))
+    live_allowed = bool(technical_ok and is_fully_approved(manifest))
     verdict = "BLOCKED"  # technical green is never sufficient alone
-    return {"verdict": verdict, "checks": checks,
-            "blocked": [c["name"] for c in blocked],
-            "technical_ok": all(c["status"] == "ok" for c in checks
-                                if c["name"] not in external and c["status"] != "skipped")}
+    return {"verdict": verdict, "technical_ok": technical_ok,
+            "scientific_signoff": scientific_signoff,
+            "live_execution_allowed": live_allowed,
+            "checks": checks, "blocked": [c["name"] for c in blocked]}
 
 
 def main() -> int:
     """CLI: print JSON + human summary."""
     report = run_checks()
     print(json.dumps(report, indent=1))
-    print(f"phase2: {report['verdict']} ({len(report['blocked'])} blockers)")
+    print(f"phase2: {report['verdict']} "
+          f"(technical_ok={report['technical_ok']} "
+          f"scientific_signoff={report['scientific_signoff']} "
+          f"live_execution_allowed={report['live_execution_allowed']})")
     return 0
 
 

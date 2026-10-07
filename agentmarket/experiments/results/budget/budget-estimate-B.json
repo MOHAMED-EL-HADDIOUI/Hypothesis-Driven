@@ -1,0 +1,36 @@
+{
+ "matrix": "B",
+ "name": "Balanced (RECOMMENDED)",
+ "expected_per_task_usd": 0.0182,
+ "worst_per_task_usd": 0.0817,
+ "expected_per_tier_usd": {
+  "tiny": 0.0084,
+  "small": 0.0156,
+  "mid": 0.0238,
+  "large": 0.025
+ },
+ "pilot_10_expected_usd": 0.18,
+ "original_200_expected_usd": 3.64,
+ "replication_200_expected_usd": 3.64,
+ "h5_80_expected_usd": 1.46,
+ "campaign_expected_usd": 8.92,
+ "campaign_worst_usd": 40.02,
+ "assumptions": [
+  "bid call: 150 input / 60 output tokens x 4 bidding agents per task",
+  "worker execute expected: 1500 in / 800 out; worst-case: 4500 / 2400",
+  "judge call expected: 2000 in / 300 out; worst-case: 6000 / 900",
+  "retries expected: 10% of tasks x 1 worker retry; worst: 25% x 2",
+  "failures: 10% of tasks billable at 50% partial usage",
+  "tier mix expected: uniform across 4 tiers; worst-case: all tasks on large",
+  "H3 boundary arms reuse S1 tasks from main runs (analysis-only, $0 extra)",
+  "H5 run: 80 tasks (10 warm-up + 50 attack + 20 recovery)",
+  "pilot: 10 tasks; campaign = pilot + original(200) + replication(200) + H5(80)"
+ ],
+ "tiers": {
+  "tiny": "openai/gpt-4o-mini",
+  "small": "anthropic/claude-haiku-4.5",
+  "mid": "anthropic/claude-sonnet-5",
+  "large": "openai/gpt-4o"
+ },
+ "judge": "anthropic/claude-sonnet-5"
+}

@@ -37,6 +37,21 @@ comparison of award shares and completion rates.
 - Upgrade H5 to SUPPORTED requires: over-claimer criterion met on BOTH
   original-v1 and replication-v1 live runs + churn criterion met.
 
+## Exact live H5 experiment matrix
+
+| Arm | Adversary | Tasks | Repetitions (seeds) | Expected direction |
+|---|---|---|---|---|
+| honest control | none | 80 (10+50+20) | 5 | baseline shares |
+| over-claimer | A7 | 80 | 5 | share < 5% after 2 failures |
+| colluders | A8/A9 | 80 | 5 | rotation flagged, share capped |
+| judge-gamer | red-team | 80 | 5 | gaming success < 10% |
+
+- Metrics: award share per agent, completion rate, posterior means, UCB gap.
+- Success criterion: over-claimer share < 5% AND churn completion ≥ 95%,
+  on BOTH benchmarks. Failure: either missed → H5 stays PARTIALLY SUPPORTED.
+- Upgrade H5 → SUPPORTED requires the full matrix green plus audit trail
+  (manifests, trajectories, risk-flag log).
+
 ## Evidence required
 
 Run manifests, event logs, reputation trajectories (per-epoch CSV),

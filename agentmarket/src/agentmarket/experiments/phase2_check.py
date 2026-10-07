@@ -130,10 +130,20 @@ def run_checks(include_heavy: bool = True) -> dict[str, Any]:
         manifest = {"status": "PENDING"}
     scientific_signoff = bool(is_protocol_approved(manifest))
     live_allowed = bool(technical_ok and is_fully_approved(manifest))
+    pilot_allowed = bool(live_allowed)  # approval gates the pilot, nothing else does
+    main_allowed = False
+    pilot_acc = root / "experiments/results/pilot-acceptance.json"
+    if pilot_allowed and pilot_acc.is_file():
+        try:
+            main_allowed = bool(json.loads(pilot_acc.read_text()).get("pass", False))
+        except Exception:
+            main_allowed = False
     verdict = "BLOCKED"  # technical green is never sufficient alone
     return {"verdict": verdict, "technical_ok": technical_ok,
             "scientific_signoff": scientific_signoff,
             "live_execution_allowed": live_allowed,
+            "pilot_allowed": pilot_allowed,
+            "main_experiment_allowed": main_allowed,
             "checks": checks, "blocked": [c["name"] for c in blocked]}
 
 

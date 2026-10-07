@@ -1,0 +1,262 @@
+[
+ {
+  "task_id": "rep-sql-00",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "employees",
+    "question": "List employees in sales earning over 50000",
+    "gold_rows": [
+     [
+      "Amina",
+      "sales",
+      50500
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": true,
+    "domain": "hr/employees",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-00"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-01",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "orders",
+    "question": "List orders in eng earning over 50137",
+    "gold_rows": [
+     [
+      "Bruno",
+      "eng",
+      50637
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/orders",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-01"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-02",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "employees",
+    "question": "List employees in support earning over 50274",
+    "gold_rows": [
+     [
+      "Chidi",
+      "support",
+      50774
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/employees",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-02"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-03",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "orders",
+    "question": "List orders in finance earning over 50411",
+    "gold_rows": [
+     [
+      "Dora",
+      "finance",
+      50911
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/orders",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-03"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-04",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "employees",
+    "question": "List employees in sales earning over 50548",
+    "gold_rows": [
+     [
+      "Elif",
+      "sales",
+      51048
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/employees",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-04"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-05",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "orders",
+    "question": "List orders in eng earning over 50685",
+    "gold_rows": [
+     [
+      "Farah",
+      "eng",
+      51185
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/orders",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-05"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-06",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "employees",
+    "question": "List employees in support earning over 50822",
+    "gold_rows": [
+     [
+      "Gus",
+      "support",
+      51322
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": true,
+    "domain": "hr/employees",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-06"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-07",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "orders",
+    "question": "List orders in finance earning over 50959",
+    "gold_rows": [
+     [
+      "Hana",
+      "finance",
+      51459
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/orders",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-07"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-08",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "employees",
+    "question": "List employees in sales earning over 51096",
+    "gold_rows": [
+     [
+      "Amina",
+      "sales",
+      51596
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/employees",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-08"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "rep-sql-09",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "table": "orders",
+    "question": "List orders in eng earning over 51233",
+    "gold_rows": [
+     [
+      "Bruno",
+      "eng",
+      51733
+     ]
+    ],
+    "difficulty": "easy",
+    "hidden": false,
+    "domain": "hr/orders",
+    "version": "rep-v1"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-rep-sql-09"
+  },
+  "rubric_version": "tier1"
+ }
+]

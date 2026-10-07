@@ -30,9 +30,9 @@ Full per-model table (prices, context UNKNOWN unless documented, limitations):
 
 | | tiny | small | mid | large | judge |
 |---|---|---|---|---|---|
-| **A Cost-Conservative** | 4o-mini | 4o-mini | Haiku 4.5 | Sonnet 5 | Haiku 4.5 |
-| **B Balanced (RECOMMENDED)** | 4o-mini | Haiku 4.5 | Sonnet 5 | gpt-4o | Sonnet 5 |
-| **C Quality-First** | Haiku 4.5 | Sonnet 5 | gpt-4o | Sonnet 4.5 | Sonnet 4.5 |
+| **A Cost-Conservative** | 4o-mini | 4o-mini | Haiku 4.5 | Sonnet 5 | 3.8 Flash |
+| **B Balanced (RECOMMENDED)** | 4o-mini | Haiku 4.5 | Sonnet 5 | gpt-4o | Sonnet 4.5 |
+| **C Quality-First** | Haiku 4.5 | Sonnet 5 | Sonnet 4.5 | Opus 4.5 | gpt-4o |
 
 B rationale: three-provider spread (no single-vendor artefact), each step buys
 documented capability, judge independent of the large worker, mid-campaign cost.
@@ -47,14 +47,14 @@ failure-partial. See `pricing.py`, `budget.py`.
 
 | Scope | Expected | Worst-case |
 |---|---|---|
-| Pilot (10 tasks, B) | $0.18 | $0.82 |
-| Original-v1 (200) | $3.64 | $16.35 |
-| Replication-v1 (200) | $3.64 | $16.35 |
-| H5 adversarial (80) | $1.46 | $6.54 |
-| **Campaign (490)** | **$8.92** | **$40.02** |
+| Pilot (10 tasks, B) | $0.22 | $0.93 |
+| Original-v1 (200) | $4.37 | $18.54 |
+| Replication-v1 (200) | $4.37 | $18.54 |
+| H5 adversarial (80) | $1.75 | $7.42 |
+| **Campaign (490)** | **$10.73** | **$45.42** |
 
-Matrix A campaign: $5.09 / $32.72. Matrix C: $13.62 / $57.19.
-Proposed approval: per-run cap $25 (existing default), global total **$60**
+Matrix A campaign: $4.64 / $31.37. Matrix C: $12.70 / $53.33.
+Proposed approval: per-run cap $25 (existing default), global total **$70**
 (1.5× recommended-matrix worst case). Utilization at expected: 15%.
 
 ## H. First-run sequence (staged; each stage gates the next)

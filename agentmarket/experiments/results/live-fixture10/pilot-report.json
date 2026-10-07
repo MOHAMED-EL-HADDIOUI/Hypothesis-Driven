@@ -1,0 +1,35 @@
+{
+ "run_id": "fixture-1",
+ "completed_tasks": 5,
+ "failed_tasks": 5,
+ "provider_errors": 0,
+ "latency_ms": {
+  "mean": 1.0,
+  "p95": 1.0
+ },
+ "tokens": {
+  "in": 100,
+  "out": 50
+ },
+ "expected_cost_usd": 25.0,
+ "actual_cost_usd": 0.0,
+ "judge_cost_usd": 0.0,
+ "total_cost_usd": 0.0,
+ "budget_remaining_usd": null,
+ "mean_quality": 0.525,
+ "allocation_by_state": {
+  "settled": 5,
+  "failed": 5
+ },
+ "event_integrity": "unchecked-manually",
+ "manifest_integrity": "present",
+ "checks": {
+  "manifest_present": true,
+  "records_present": true,
+  "judge_inputs_present": true,
+  "prompt_versions_recorded": true,
+  "no_award_tasks_reported": true,
+  "event_log_replayable": true
+ },
+ "note": "OPERATIONAL GATE ONLY: pilot metrics must not be read as hypothesis confirmation."
+}

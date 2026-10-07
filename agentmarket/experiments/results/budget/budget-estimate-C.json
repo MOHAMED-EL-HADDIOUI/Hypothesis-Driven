@@ -1,20 +1,20 @@
 {
  "matrix": "C",
  "name": "Quality-First",
- "expected_per_task_usd": 0.0278,
- "worst_per_task_usd": 0.1167,
+ "expected_per_task_usd": 0.0259,
+ "worst_per_task_usd": 0.1088,
  "expected_per_tier_usd": {
-  "tiny": 0.0193,
-  "small": 0.0275,
-  "mid": 0.0287,
-  "large": 0.0358
+  "tiny": 0.0166,
+  "small": 0.0249,
+  "mid": 0.0331,
+  "large": 0.029
  },
- "pilot_10_expected_usd": 0.28,
- "original_200_expected_usd": 5.56,
- "replication_200_expected_usd": 5.56,
- "h5_80_expected_usd": 2.22,
- "campaign_expected_usd": 13.62,
- "campaign_worst_usd": 57.19,
+ "pilot_10_expected_usd": 0.26,
+ "original_200_expected_usd": 5.18,
+ "replication_200_expected_usd": 5.18,
+ "h5_80_expected_usd": 2.07,
+ "campaign_expected_usd": 12.7,
+ "campaign_worst_usd": 53.33,
  "assumptions": [
   "bid call: 150 input / 60 output tokens x 4 bidding agents per task",
   "worker execute expected: 1500 in / 800 out; worst-case: 4500 / 2400",
@@ -29,8 +29,8 @@
  "tiers": {
   "tiny": "anthropic/claude-haiku-4.5",
   "small": "anthropic/claude-sonnet-5",
-  "mid": "openai/gpt-4o",
-  "large": "anthropic/claude-sonnet-4.5"
+  "mid": "anthropic/claude-sonnet-4.5",
+  "large": "anthropic/claude-opus-4.5"
  },
- "judge": "anthropic/claude-sonnet-4.5"
+ "judge": "openai/gpt-4o"
 }

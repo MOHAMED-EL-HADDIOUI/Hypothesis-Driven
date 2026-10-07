@@ -77,3 +77,8 @@ class BudgetGuard:
     def audit_log(self) -> list[dict[str, Any]]:
         """Append-only spend trail (returns a copy)."""
         return list(self._audit)
+
+    @property
+    def total_spent(self) -> float:
+        """Total booked spend across all tasks/kinds."""
+        return self._spent_total

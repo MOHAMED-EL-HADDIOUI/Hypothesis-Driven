@@ -10,13 +10,13 @@
     "mid": "anthropic/claude-haiku-4.5",
     "large": "anthropic/claude-sonnet-5"
    },
-   "judge": "anthropic/claude-haiku-4.5",
-   "campaign_expected_usd": 5.09,
-   "campaign_worst_usd": 32.72,
-   "pilot_10_expected_usd": 0.1,
-   "original_200_expected_usd": 2.08,
-   "replication_200_expected_usd": 2.08,
-   "h5_80_expected_usd": 0.83
+   "judge": "google/gemini-3.8-flash",
+   "campaign_expected_usd": 4.64,
+   "campaign_worst_usd": 31.37,
+   "pilot_10_expected_usd": 0.09,
+   "original_200_expected_usd": 1.89,
+   "replication_200_expected_usd": 1.89,
+   "h5_80_expected_usd": 0.76
   },
   "B": {
    "name": "Balanced (RECOMMENDED)",
@@ -26,34 +26,34 @@
     "mid": "anthropic/claude-sonnet-5",
     "large": "openai/gpt-4o"
    },
-   "judge": "anthropic/claude-sonnet-5",
-   "campaign_expected_usd": 8.92,
-   "campaign_worst_usd": 40.02,
-   "pilot_10_expected_usd": 0.18,
-   "original_200_expected_usd": 3.64,
-   "replication_200_expected_usd": 3.64,
-   "h5_80_expected_usd": 1.46
+   "judge": "anthropic/claude-sonnet-4.5",
+   "campaign_expected_usd": 10.73,
+   "campaign_worst_usd": 45.42,
+   "pilot_10_expected_usd": 0.22,
+   "original_200_expected_usd": 4.38,
+   "replication_200_expected_usd": 4.38,
+   "h5_80_expected_usd": 1.75
   },
   "C": {
    "name": "Quality-First",
    "tiers": {
     "tiny": "anthropic/claude-haiku-4.5",
     "small": "anthropic/claude-sonnet-5",
-    "mid": "openai/gpt-4o",
-    "large": "anthropic/claude-sonnet-4.5"
+    "mid": "anthropic/claude-sonnet-4.5",
+    "large": "anthropic/claude-opus-4.5"
    },
-   "judge": "anthropic/claude-sonnet-4.5",
-   "campaign_expected_usd": 13.62,
-   "campaign_worst_usd": 57.19,
-   "pilot_10_expected_usd": 0.28,
-   "original_200_expected_usd": 5.56,
-   "replication_200_expected_usd": 5.56,
-   "h5_80_expected_usd": 2.22
+   "judge": "openai/gpt-4o",
+   "campaign_expected_usd": 12.7,
+   "campaign_worst_usd": 53.33,
+   "pilot_10_expected_usd": 0.26,
+   "original_200_expected_usd": 5.18,
+   "replication_200_expected_usd": 5.18,
+   "h5_80_expected_usd": 2.07
   }
  },
  "proposed_budget": {
   "max_usd_per_run": 25,
-  "max_usd_total": 60
+  "max_usd_total": 70
  },
  "candidate_protocol": {
   "weights": {

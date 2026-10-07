@@ -50,6 +50,9 @@ class EventType(StrEnum):
     # Risk events
     RISK_FLAG_RAISED = "risk_flag_raised"
 
+    # Provider call events (every attempt lands here; see live_run retry loop)
+    LLM_CALL = "llm_call"
+
 
 @dataclass(frozen=True)
 class Event:

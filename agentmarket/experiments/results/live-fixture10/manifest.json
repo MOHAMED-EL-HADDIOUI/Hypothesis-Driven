@@ -1,0 +1,42 @@
+{
+ "run_id": "fixture-1",
+ "protocol_version": "PROTOCOL_FREEZE.md#candidate",
+ "git_commit": "4d78ea5c3fe8df5b4d5f6c7f200f23e88c1bbf6b",
+ "config_hash": "9d2e708527274f0b",
+ "benchmark_version": "replication-v1",
+ "benchmark_checksum": "7d9d7ee567f1a6410e8a2f96584a467f817c94078c8e17a7dbefd9ed17a8c39a",
+ "task_ids": [
+  "rep-sql-00",
+  "rep-sql-01",
+  "rep-sql-02",
+  "rep-sql-03",
+  "rep-sql-04",
+  "rep-sql-05",
+  "rep-sql-06",
+  "rep-sql-07",
+  "rep-sql-08",
+  "rep-sql-09"
+ ],
+ "seed": 1,
+ "provider": "fixture",
+ "models": {
+  "tiny": "fixture-mini",
+  "small": "fixture-mini",
+  "mid": "fixture-mini",
+  "large": "fixture-mini"
+ },
+ "pricing_version": "fixture-v1",
+ "judge_version": "tier1",
+ "budget_limit_usd": 25.0,
+ "actual_spend_usd": 0.0,
+ "termination_reason": "complete",
+ "software_version": "0.1.0",
+ "timestamp": "2026-10-07T20:38:57.636312+00:00",
+ "prompt_versions": {
+  "sql": "SQL-v1",
+  "extraction": "EXTRACTION-v1",
+  "summarization": "SUMMARY-v1",
+  "code": "CODE-v1",
+  "judge": "JUDGE-v1"
+ }
+}

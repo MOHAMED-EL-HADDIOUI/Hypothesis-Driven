@@ -1,0 +1,80 @@
+{
+ "frozen": true,
+ "benchmark": "original-v1",
+ "n": 10,
+ "seed": 3,
+ "task_ids": [
+  "b0",
+  "b150",
+  "b50",
+  "b100",
+  "b1",
+  "b162",
+  "b51",
+  "b102",
+  "b18",
+  "b151"
+ ],
+ "tasks": [
+  {
+   "id": "b0",
+   "skill": "sql",
+   "difficulty": "easy",
+   "sha256": "d312674fbf55f3c010daaa34fd5f32479289bd697fe2b9cbf1e5594d7da5d3d5"
+  },
+  {
+   "id": "b150",
+   "skill": "code",
+   "difficulty": "medium",
+   "sha256": "a8105242a218bfa4220ee4c344aaa1e1923cc1ffcd0555a0b8a18a1b9274ddd6"
+  },
+  {
+   "id": "b50",
+   "skill": "extraction",
+   "difficulty": "hard",
+   "sha256": "efdf655ce477e749dea30d274fb04754201cae51a5b47e2a67e24aef9b76f0a2"
+  },
+  {
+   "id": "b100",
+   "skill": "summarization",
+   "difficulty": "easy",
+   "sha256": "c9a2cc57572b7415dc915dc4ab828351be92d9a2437895eedc76bfa08c0aedc1"
+  },
+  {
+   "id": "b1",
+   "skill": "sql",
+   "difficulty": "medium",
+   "sha256": "d30b4b1f1bb7c5944cc3f4d7a3544a56b38bf0f7b390f67cf409b392eea596cc"
+  },
+  {
+   "id": "b162",
+   "skill": "code",
+   "difficulty": "hard",
+   "sha256": "9f6b41de9076cbf3470ce3711c0a0c2737439d93cbaeecdaa6b373c51e4cde4d"
+  },
+  {
+   "id": "b51",
+   "skill": "extraction",
+   "difficulty": "easy",
+   "sha256": "d65998f2e6ba7cc224b143e32001d71a5f1aa328678f659a97309ddec5e2c848"
+  },
+  {
+   "id": "b102",
+   "skill": "summarization",
+   "difficulty": "medium",
+   "sha256": "eb2c7d531204867d283db307c15955e230b3fe3219bbcdd850054d0159f57911"
+  },
+  {
+   "id": "b18",
+   "skill": "sql",
+   "difficulty": "hard",
+   "sha256": "258e227ee8154a4cdb27dc60f215da8935d7822c4aadb6daa71fb00d4ad06cf8"
+  },
+  {
+   "id": "b151",
+   "skill": "code",
+   "difficulty": "easy",
+   "sha256": "818e27fe1d9737b3f4cb340e443c515862a3c6c59a58b238b50d34ecce4741f2"
+  }
+ ]
+}

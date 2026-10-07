@@ -11,15 +11,18 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from agentmarket.agents.adapters import is_retryable
 from agentmarket.agents.base import MarketView
 from agentmarket.agents.llm_agent import LLMAgent
 from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
+from agentmarket.core.events import EventType
 from agentmarket.core.models import CapabilityCard, Task
 from agentmarket.experiments.approval import NotApprovedError, load_approval, require_approval
 from agentmarket.experiments.benchmark_gate import verify_original_v1, verify_rep_v1
@@ -29,6 +32,7 @@ from agentmarket.experiments.modes import LiveNotReadyError, require_live_ready
 from agentmarket.market.lifecycle import MarketLifecycle
 from agentmarket.oracle.blinding import blind
 from agentmarket.oracle.judge import RubricJudge, generate_benchmark
+from agentmarket.oracle.prompts import PROMPT_VERSIONS, get_version, render
 from agentmarket.oracle.replication import generate_replication_benchmark
 from agentmarket.oracle.verifiers import verify as verify_tier1
 
@@ -61,6 +65,7 @@ def run_pipeline(
     tasks: list[Task], adapter: ProviderAdapter, run_id: str, seed: int,
     budget: BudgetGuard, judge_version: str = "tier1",
     fixture_scores: dict[str, float] | None = None,
+    max_retries: int = 2,
 ) -> dict[str, Any]:
     """Full graph: post -> bid -> clear -> complete -> judge -> settle.
 
@@ -79,23 +84,47 @@ def run_pipeline(
     for agent in roster.values():
         lc.register_agent(agent.id, dict(agent.card.skills), agent.card.tier)
     judge_inputs = []
+    records: list[dict[str, Any]] = []
     for i, task in enumerate(tasks):
         task.poster_id = "poster"
         asyncio.run(lc.post_task(task))
         asyncio.run(lc.open_auction(task.id))
         view = MarketView(skill_prices=dict(lc.skill_prices), balance=Decimal("1000"))
+        bids = []
         for agent in roster.values():
             bid = agent.decide_bid(task, view)
             if bid is not None:
+                bids.append({"agent_id": bid.agent_id, "price": str(bid.price), "eta_s": bid.eta_s})
                 asyncio.run(lc.submit_bid(bid))
         award = asyncio.run(lc.clear_auction(task.id, seed=seed + i))
         if award is None:
+            records.append({"task_id": task.id, "terminated": "no_award"})
             continue
-        budget.check_estimate(0.0)
-        resp = asyncio.run(adapter.complete(f"{task.skill}:{task.id}", request_id=f"{run_id}-{task.id}"))
-        budget.record_actual(task.id, "model", estimated=0.0, actual=resp.actual_cost_usd,
-                             billable=resp.actual_cost_usd > 0)
-        result: dict[str, object] = {"output": resp.output_text, "request": resp.to_dict()}
+        prompt_version = get_version(task.skill)
+        prompt = render(task.skill, {"question": task.payload.get("question", ""),
+                                     "table": task.payload.get("table", ""),
+                                     "document": task.payload.get("document", ""),
+                                     "passage": task.payload.get("passage", ""),
+                                     "spec": task.payload.get("spec", ""),
+                                     "tests": task.payload.get("tests", []),
+                                     "skill": task.skill,
+                                     "reference": "", "candidate": ""})
+        resp = None
+        for attempt in range(max_retries + 1):
+            budget.check_estimate(0.0)
+            resp = asyncio.run(adapter.complete(prompt, request_id=f"{run_id}-{task.id}"))
+            resp = replace(resp, retry_count=attempt)
+            budget.record_actual(task.id, "model", estimated=0.0, actual=resp.actual_cost_usd,
+                                 billable=resp.actual_cost_usd > 0)
+            lc.log.append(lc._now(), EventType.LLM_CALL,
+                          {"task_id": task.id, "attempt": attempt,
+                           "error": resp.error_type, "tokens": resp.total_tokens})
+            if resp.error_type is None or not is_retryable(resp.error_type):
+                break
+        assert resp is not None
+        result: dict[str, object] = {"output": resp.output_text, "request": resp.to_dict(),
+                                     "prompt_version": prompt_version,
+                                     "prompt_chars": len(prompt)}
         asyncio.run(lc.submit_result(task.id, result))
         ji = blind({"id": task.id, "skill": task.skill, "payload": task.payload},
                    result, {"agent_id": award.agent_id}, rubric_version="tier1")
@@ -110,7 +139,27 @@ def run_pipeline(
             score = 0.0
         budget.record_actual(task.id, "judge", estimated=0.0, actual=0.0, billable=False)
         asyncio.run(lc.evaluate_and_settle(task.id, score))
-    return {"lifecycle": lc, "judge_inputs": judge_inputs, "spend": budget._spent_total}
+        rep = lc.reputation.get_or_default(award.agent_id, task.skill)
+        records.append({
+            "task_id": task.id, "skill": task.skill,
+            "agent_id": award.agent_id, "tier": next(
+                a.card.tier for a in roster.values() if a.id == award.agent_id),
+            "model": getattr(adapter, "model", "fixture-mini"),
+            "bid": next((b for b in bids if b["agent_id"] == award.agent_id), None),
+            "allocation": {"pay": str(award.pay), "stake": str(award.stake)},
+            "prompt_version": prompt_version, "prompt_chars": len(prompt),
+            "request_id": f"{run_id}-{task.id}", "response": resp.to_dict(),
+            "tokens": {"in": resp.input_tokens, "out": resp.output_tokens},
+            "latency_ms": resp.latency_ms, "retries": resp.retry_count,
+            "quality_score": score, "judge": {"version": "tier1", "tier1": tier1},
+            "payment": {"pay_awarded": str(award.pay)},
+            "actual_provider_cost_usd": resp.actual_cost_usd,
+            "reputation": {"mean": rep.mean, "ucb": rep.ucb()},
+            "agent_balance": str(lc.ledger.get_balance(award.agent_id)),
+            "terminated": lc.tasks[task.id].state.value,
+        })
+    return {"lifecycle": lc, "judge_inputs": judge_inputs, "records": records,
+            "spend": budget.total_spent}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -156,10 +205,14 @@ def main(argv: list[str] | None = None) -> int:
         budget_limit_usd=budget.total, actual_spend_usd=out["spend"],
         termination_reason="complete", software_version="0.1.0",
     )
+    manifest["prompt_versions"] = dict(PROMPT_VERSIONS)
     dest = Path(args.outdir)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=1))
     (dest / "judge_inputs.json").write_text(json.dumps(out["judge_inputs"], indent=1, default=str))
+    with open(dest / "records.jsonl", "w") as f:
+        for rec in out["records"]:
+            f.write(json.dumps(rec, default=str) + "\n")
     print(f"{args.mode} run complete: {len(tasks)} tasks, spend ${out['spend']:.2f} -> {dest}")
     return 0
 

@@ -20,7 +20,7 @@ models:
 
 budget:
   max_usd_per_run: 2
-  max_usd_total: 60
+  max_usd_total: 70
 
 # PROPOSED — PENDING SIGN-OFF (matrix B; see PHASE2_SIGNOFF.md §D/E):
 proposed:
@@ -29,5 +29,5 @@ proposed:
   small: { provider: anthropic, model: claude-haiku-4.5 }
   mid: { provider: anthropic, model: claude-sonnet-5 }
   large: { provider: openai, model: gpt-4o }
-  judge: { provider: anthropic, model: claude-sonnet-5 }
+  judge: { provider: anthropic, model: claude-sonnet-4.5 }
   pricing_version: verify-before-purchase

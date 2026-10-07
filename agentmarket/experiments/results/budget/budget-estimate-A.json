@@ -1,20 +1,20 @@
 {
  "matrix": "A",
  "name": "Cost-Conservative",
- "expected_per_task_usd": 0.0104,
- "worst_per_task_usd": 0.0668,
+ "expected_per_task_usd": 0.0095,
+ "worst_per_task_usd": 0.064,
  "expected_per_tier_usd": {
-  "tiny": 0.0047,
-  "small": 0.0047,
-  "mid": 0.0119,
-  "large": 0.0202
+  "tiny": 0.0038,
+  "small": 0.0038,
+  "mid": 0.011,
+  "large": 0.0192
  },
- "pilot_10_expected_usd": 0.1,
- "original_200_expected_usd": 2.08,
- "replication_200_expected_usd": 2.08,
- "h5_80_expected_usd": 0.83,
- "campaign_expected_usd": 5.09,
- "campaign_worst_usd": 32.72,
+ "pilot_10_expected_usd": 0.09,
+ "original_200_expected_usd": 1.89,
+ "replication_200_expected_usd": 1.89,
+ "h5_80_expected_usd": 0.76,
+ "campaign_expected_usd": 4.64,
+ "campaign_worst_usd": 31.37,
  "assumptions": [
   "bid call: 150 input / 60 output tokens x 4 bidding agents per task",
   "worker execute expected: 1500 in / 800 out; worst-case: 4500 / 2400",
@@ -32,5 +32,5 @@
   "mid": "anthropic/claude-haiku-4.5",
   "large": "anthropic/claude-sonnet-5"
  },
- "judge": "anthropic/claude-haiku-4.5"
+ "judge": "google/gemini-3.8-flash"
 }

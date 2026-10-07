@@ -8,7 +8,7 @@ from typing import Any
 from agentmarket.core.rng import SeededRNG
 
 try:
-    from scipy.stats import wilcoxon as _wilcoxon
+    from scipy.stats import wilcoxon as _wilcoxon  # type: ignore
 except ImportError:
     _wilcoxon = None
 wilcoxon: Any = _wilcoxon

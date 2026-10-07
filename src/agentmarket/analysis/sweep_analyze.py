@@ -10,11 +10,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
 S1_CPS_RATIO_CAP = 2.0  # selection rule: M cost/success <= 2x B1 on S1
 
 
@@ -79,7 +74,15 @@ def select(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def figures(rows: list[dict[str, Any]], outdir: Path) -> list[str]:
-    """Heatmap (H1 uplift over cost x quality at q_min=0.7) + Pareto scatter."""
+    """Heatmap (H1 uplift over cost x quality at q_min=0.7) + Pareto scatter.
+
+    matplotlib is an optional analysis dependency: imported lazily so the
+    package stays importable (and CI green) without the analysis extras.
+    """
+    import matplotlib  # noqa: PLC0415
+    import matplotlib.pyplot as plt  # noqa: PLC0415
+
+    matplotlib.use("Agg")
     made = []
     sub = [r for r in rows if r["q_min"] == 0.7 and r["q_target"] == 0.9]
     costs = sorted({r["w_cost"] for r in sub})

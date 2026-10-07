@@ -26,7 +26,7 @@ class SeededRNG:
 
     def randint(self, low: int, high: int | None = None) -> int:
         """Random integer in [low, high) or [0, low) if high is None."""
-        return self._rng.integers(low, high)
+        return int(self._rng.integers(low, high))
 
     def choice(self, seq: list[Any]) -> Any:
         """Random element from sequence."""

@@ -55,6 +55,7 @@ dev = [
     "hypothesis>=6.88",
     "ruff>=0.1.0",
     "mypy>=1.6",
+    "types-PyYAML>=6.0",
     "pre-commit>=3.5",
     "respx>=0.20",
     "freezegun>=1.2",
@@ -136,6 +137,16 @@ mypy_path = "src"
 [[tool.mypy.overrides]]
 module = "tests.*"
 strict_optional = false
+
+# Optional analysis dependencies (scipy, matplotlib) are not installed in CI:
+# silence only the missing-import errors for the modules that import them
+# conditionally. All other strict checks still apply to these modules.
+[[tool.mypy.overrides]]
+module = [
+    "agentmarket.analysis.stats",
+    "agentmarket.analysis.sweep_analyze",
+]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 minversion = "7.0"

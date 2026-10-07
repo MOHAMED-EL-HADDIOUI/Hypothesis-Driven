@@ -138,16 +138,6 @@ mypy_path = "src"
 module = "tests.*"
 strict_optional = false
 
-# Optional analysis dependencies (scipy, matplotlib) are not installed in CI:
-# silence only the missing-import errors for the modules that import them
-# conditionally. All other strict checks still apply to these modules.
-[[tool.mypy.overrides]]
-module = [
-    "agentmarket.analysis.stats",
-    "agentmarket.analysis.sweep_analyze",
-]
-ignore_missing_imports = true
-
 [tool.pytest.ini_options]
 minversion = "7.0"
 testpaths = ["tests"]

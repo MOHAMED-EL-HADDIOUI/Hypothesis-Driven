@@ -6,6 +6,7 @@ Reproduce: python -m agentmarket.analysis.sweep_analyze
 
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 from typing import Any
@@ -76,13 +77,12 @@ def select(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def figures(rows: list[dict[str, Any]], outdir: Path) -> list[str]:
     """Heatmap (H1 uplift over cost x quality at q_min=0.7) + Pareto scatter.
 
-    matplotlib is an optional analysis dependency: imported lazily so the
-    package stays importable (and CI green) without the analysis extras.
+    matplotlib is an optional analysis dependency: loaded dynamically so the
+    package stays importable (and type-checks) without the analysis extras.
     """
-    import matplotlib  # noqa: PLC0415
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
+    matplotlib = importlib.import_module("matplotlib")
     matplotlib.use("Agg")
+    plt = importlib.import_module("matplotlib.pyplot")
     made = []
     sub = [r for r in rows if r["q_min"] == 0.7 and r["q_target"] == 0.9]
     costs = sorted({r["w_cost"] for r in sub})

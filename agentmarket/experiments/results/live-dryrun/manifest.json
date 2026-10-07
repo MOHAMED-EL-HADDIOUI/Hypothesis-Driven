@@ -1,14 +1,21 @@
 {
  "run_id": "dry-run-1",
  "protocol_version": "PROTOCOL_FREEZE.md#candidate",
- "git_commit": "6c411a7f4b2b84b1dd9970bcee84e2e080a1cbed",
+ "git_commit": "0222ec9331941978f0c3a7b7f6c627621c1cbbfc",
  "config_hash": "cc8b67741cbebecd",
  "benchmark_version": "replication-v1",
  "benchmark_checksum": "7d9d7ee567f1a6410e8a2f96584a467f817c94078c8e17a7dbefd9ed17a8c39a",
  "task_ids": [
   "rep-sql-00",
   "rep-sql-01",
-  "rep-sql-02"
+  "rep-sql-02",
+  "rep-sql-03",
+  "rep-sql-04",
+  "rep-sql-05",
+  "rep-sql-06",
+  "rep-sql-07",
+  "rep-sql-08",
+  "rep-sql-09"
  ],
  "seed": 1,
  "provider": "fixture",
@@ -24,5 +31,12 @@
  "actual_spend_usd": 0.0,
  "termination_reason": "complete",
  "software_version": "0.1.0",
- "timestamp": "2026-10-07T19:52:46.241699+00:00"
+ "timestamp": "2026-10-07T21:07:39.948291+00:00",
+ "prompt_versions": {
+  "sql": "SQL-v1",
+  "extraction": "EXTRACTION-v1",
+  "summarization": "SUMMARY-v1",
+  "code": "CODE-v1",
+  "judge": "JUDGE-v1"
+ }
 }

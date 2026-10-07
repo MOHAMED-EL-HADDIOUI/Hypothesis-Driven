@@ -5,6 +5,7 @@ Reproduce: python -m agentmarket.experiments.phase2_check
 
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import tempfile
@@ -12,7 +13,13 @@ from pathlib import Path
 from typing import Any
 
 from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
-from agentmarket.experiments.approval import is_fully_approved, is_protocol_approved, load_approval
+from agentmarket.experiments.approval import (
+    APPROVAL_FIELDS,
+    is_fully_approved,
+    is_protocol_approved,
+    load_approval,
+)
+from agentmarket.experiments.authorization import is_main_allowed
 from agentmarket.experiments.benchmark_gate import (
     BenchmarkBlockedError,
     verify_original_v1,
@@ -29,7 +36,8 @@ def _blocked(name: str, reason: str) -> dict[str, Any]:
     return {"name": name, "status": "BLOCKED", "reason": reason}
 
 
-def run_checks(include_heavy: bool = True) -> dict[str, Any]:
+def run_checks(include_heavy: bool = True,
+               approval_override: dict[str, Any] | None = None) -> dict[str, Any]:
     """Evaluate every readiness check; never touches the network.
 
     include_heavy runs the suite/mypy/live paths (minutes); unit tests use
@@ -125,20 +133,26 @@ def run_checks(include_heavy: bool = True) -> dict[str, Any]:
     technical_ok = all(c["status"] == "ok" for c in checks
                        if c["name"] not in external and c["status"] != "skipped")
     try:
-        manifest = load_approval()
+        manifest = approval_override if approval_override is not None else load_approval()
     except Exception:
         manifest = {"status": "PENDING"}
     scientific_signoff = bool(is_protocol_approved(manifest))
     live_allowed = bool(technical_ok and is_fully_approved(manifest))
     pilot_allowed = bool(live_allowed)  # approval gates the pilot, nothing else does
-    main_allowed = False
+    acceptance: dict[str, Any] | None = None
     pilot_acc = root / "experiments/results/pilot-acceptance.json"
     if pilot_allowed and pilot_acc.is_file():
         try:
-            main_allowed = bool(json.loads(pilot_acc.read_text()).get("pass", False))
+            parsed = json.loads(pilot_acc.read_text())
+            acceptance = parsed if isinstance(parsed, dict) else None
         except Exception:
-            main_allowed = False
+            acceptance = None
+    main_allowed = bool(pilot_allowed and is_main_allowed(is_fully_approved(manifest), acceptance))
     verdict = "BLOCKED"  # technical green is never sufficient alone
+    if live_allowed and main_allowed:
+        verdict = "MAIN_READY"
+    elif live_allowed:
+        verdict = "PILOT_READY"
     return {"verdict": verdict, "technical_ok": technical_ok,
             "scientific_signoff": scientific_signoff,
             "live_execution_allowed": live_allowed,
@@ -147,14 +161,26 @@ def run_checks(include_heavy: bool = True) -> dict[str, Any]:
             "checks": checks, "blocked": [c["name"] for c in blocked]}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """CLI: print JSON + human summary."""
-    report = run_checks()
+    p = argparse.ArgumentParser(description="Phase-2 readiness gate")
+    p.add_argument("--scenario", default="production",
+                   choices=["production", "approved-shadow"],
+                   help="approved-shadow uses an in-memory all-true approval; "
+                        "the real manifest is never touched")
+    args = p.parse_args(argv)
+    override = None
+    if args.scenario == "approved-shadow":
+        override = {"status": "APPROVED",
+                    **{f: {"approved": True} for f in APPROVAL_FIELDS}}
+    report = run_checks(approval_override=override)
     print(json.dumps(report, indent=1))
     print(f"phase2: {report['verdict']} "
           f"(technical_ok={report['technical_ok']} "
           f"scientific_signoff={report['scientific_signoff']} "
-          f"live_execution_allowed={report['live_execution_allowed']})")
+          f"live_execution_allowed={report['live_execution_allowed']} "
+          f"pilot_allowed={report['pilot_allowed']} "
+          f"main_experiment_allowed={report['main_experiment_allowed']})")
     return 0
 
 

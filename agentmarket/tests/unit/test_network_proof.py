@@ -7,6 +7,8 @@ from agentmarket.experiments.budget_estimate import estimate_campaign
 from agentmarket.experiments.live_run import main as live_main
 from agentmarket.experiments.phase2_check import run_checks
 from agentmarket.experiments.pilot_report import summarize
+from agentmarket.experiments.rehearsal import LABEL as REHEARSAL_LABEL
+from agentmarket.experiments.rehearsal import main as rehearsal_main
 
 _real_connect = socket.socket.connect
 
@@ -36,6 +38,8 @@ def test_offline_surface_without_sockets(monkeypatch, tmp_path):
     s = summarize(str(tmp_path / "fx"))
     assert s["completed_tasks"] + s["failed_tasks"] == 2
     assert s["total_cost_usd"] == 0.0
+    assert rehearsal_main(["--outdir", str(tmp_path / "reh")]) == 0
+    assert (tmp_path / "reh" / "REHEARSAL.md").read_text().startswith(f"# {REHEARSAL_LABEL}")
 
 
 def test_live_record_schema_and_redaction(tmp_path):

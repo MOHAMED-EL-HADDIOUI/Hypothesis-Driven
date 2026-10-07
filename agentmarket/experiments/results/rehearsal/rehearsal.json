@@ -1,0 +1,29 @@
+{
+ "label": "OFFLINE APPROVAL REHEARSAL / NOT RESEARCH EVIDENCE",
+ "benchmark": "original-v1",
+ "shadow_states": [
+  "PENDING",
+  "APPROVED-shadow",
+  "PILOT_ALLOWED",
+  "PILOT_ACCEPTED",
+  "MAIN_EXPERIMENT_ALLOWED-shadow"
+ ],
+ "pilot_acceptance": {
+  "pass": true,
+  "verdict": "PILOT_ACCEPTED",
+  "settled": 10,
+  "errors": 0,
+  "spend": 0.0,
+  "checks": {
+   "connectivity_errors_le2": true,
+   "completed_ge8": true,
+   "spend_within_cap": true,
+   "prompt_versions_recorded": true,
+   "records_complete": true
+  },
+  "manifest_present": true,
+  "judge_inputs_present": true
+ },
+ "spend_usd": 0.0,
+ "real_approval_untouched": true
+}

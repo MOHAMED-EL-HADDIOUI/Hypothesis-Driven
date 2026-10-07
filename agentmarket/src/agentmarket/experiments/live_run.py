@@ -25,6 +25,7 @@ from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
 from agentmarket.core.events import EventType
 from agentmarket.core.models import CapabilityCard, Task
 from agentmarket.experiments.approval import NotApprovedError, load_approval, require_approval
+from agentmarket.experiments.authorization import ScopeDeniedError, authorize_scope
 from agentmarket.experiments.benchmark_gate import verify_original_v1, verify_rep_v1
 from agentmarket.experiments.budget import BudgetGuard
 from agentmarket.experiments.manifest import build_manifest, config_hash_of
@@ -162,6 +163,18 @@ def run_pipeline(
             "spend": budget.total_spent}
 
 
+def _production_acceptance() -> dict[str, Any] | None:
+    """Load the production pilot-acceptance artifact (None if absent/invalid)."""
+    path = Path("experiments/results/pilot-acceptance.json")
+    if not path.is_file():
+        return None
+    try:
+        parsed = json.loads(path.read_text())
+        return parsed if isinstance(parsed, dict) else None
+    except Exception:
+        return None
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     p = argparse.ArgumentParser(description="AgentMarket live/fixture runner")
@@ -172,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--outdir", default="experiments/results/live-fixture")
     p.add_argument("--mock-failure", default="timeout")
+    p.add_argument("--adversarial", action="store_true",
+                   help="H5 adversarial run (requires main scope + acceptance)")
     args = p.parse_args(argv)
 
     cfg = {"mode": args.mode}
@@ -180,10 +195,21 @@ def main(argv: list[str] | None = None) -> int:
         cfg["mode"] = "live"
         require_live_ready(cfg)
         try:
-            require_approval(load_approval())
+            approval = load_approval()
+            require_approval(approval)
         except NotApprovedError as e:
             raise LiveNotReadyError(str(e)) from e
-        raise LiveNotReadyError("no provider adapter registered: live execution impossible in this build")
+        tasks_all, _, _ = load_benchmark(args.benchmark)
+        wanted = tasks_all[: args.tasks]
+        acceptance = _production_acceptance()
+        try:
+            scope = authorize_scope(approval, args.benchmark, [t.id for t in wanted],
+                                    acceptance=acceptance, adversaries=args.adversarial)
+        except ScopeDeniedError as e:
+            raise LiveNotReadyError(str(e)) from e
+        raise LiveNotReadyError(
+            f"scope {scope} authorized but no provider adapter registered: "
+            "live execution impossible in this build")
     tasks, version, checksum = load_benchmark(args.benchmark)
     tasks = tasks[: args.tasks]
     adapter: ProviderAdapter = FakeAdapter(mode="ok" if args.mode != "mock" else args.mock_failure)

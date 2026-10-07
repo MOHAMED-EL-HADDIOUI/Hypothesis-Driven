@@ -174,8 +174,8 @@ def write_v1(root: str = "benchmarks/replication/v1") -> str:
             "payload": {k: (str(v) if isinstance(v, Decimal) else v) for k, v in t.payload.items()},
             "budget": str(t.budget), "q_min": t.q_min,
         }, sort_keys=True))
-    (dest / "tasks.jsonl").write_text("\n".join(lines) + "\n")
-    sha = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+    (dest / "tasks.jsonl").write_text("\n".join(lines) + "\n", newline="\n")
+    sha = hashlib.sha256((dest / "tasks.jsonl").read_bytes()).hexdigest()
     (dest / "checksums.sha256").write_text(f"{sha}  tasks.jsonl\n")
     (dest / "VERSION").write_text(f"{REPLICATION_VERSION} seed={REPLICATION_SEED} n=200\n")
     return str(dest)

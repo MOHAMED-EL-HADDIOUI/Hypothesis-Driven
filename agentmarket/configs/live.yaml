@@ -1,0 +1,30 @@
+# Live-run configuration contract (template — all nulls until sign-off)
+# A real run requires every null below to be filled; validation FAILS CLOSED.
+
+provider:
+  name: null  # PENDING EXTERNAL SIGN-OFF
+
+models:
+  tiny: { provider: null, model: null, max_usd_per_task: 0.50 }
+  small: { provider: null, model: null, max_usd_per_task: 0.50 }
+  mid: { provider: null, model: null, max_usd_per_task: 0.50 }
+  large: { provider: null, model: null, max_usd_per_task: 0.50 }
+
+pricing:
+  version: null  # e.g. "2026-10-01"; exact version retained per run
+  # entries resolved as provider+model+pricing_version; unknown => BLOCKED
+
+budget:
+  max_usd_per_run: null
+  max_usd_total: null
+
+experiment:
+  benchmark: null  # "original-v1" | "replication-v1"
+  protocol_version: "PROTOCOL_FREEZE.md#pending"
+  seed: 1
+  dry_run: true
+  mode: fixture  # fixture | mock | dry-run | live
+
+weights: { quality: 1.0, cost: 0.5, time: 0.002 }
+q_min: 0.5  # CANDIDATE (see PROTOCOL_FREEZE.md)
+q_target: 0.9

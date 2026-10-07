@@ -1,0 +1,28 @@
+{
+ "run_id": "dry-run-1",
+ "protocol_version": "PROTOCOL_FREEZE.md#candidate",
+ "git_commit": "6c411a7f4b2b84b1dd9970bcee84e2e080a1cbed",
+ "config_hash": "cc8b67741cbebecd",
+ "benchmark_version": "replication-v1",
+ "benchmark_checksum": "7d9d7ee567f1a6410e8a2f96584a467f817c94078c8e17a7dbefd9ed17a8c39a",
+ "task_ids": [
+  "rep-sql-00",
+  "rep-sql-01",
+  "rep-sql-02"
+ ],
+ "seed": 1,
+ "provider": "fixture",
+ "models": {
+  "tiny": "fixture-mini",
+  "small": "fixture-mini",
+  "mid": "fixture-mini",
+  "large": "fixture-mini"
+ },
+ "pricing_version": "fixture-v1",
+ "judge_version": "tier1",
+ "budget_limit_usd": 25.0,
+ "actual_spend_usd": 0.0,
+ "termination_reason": "complete",
+ "software_version": "0.1.0",
+ "timestamp": "2026-10-07T19:52:46.241699+00:00"
+}

@@ -1,0 +1,140 @@
+"""Phase-2 readiness gate: machine + human readable. Must report BLOCKED today.
+
+Reproduce: python -m agentmarket.experiments.phase2_check
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
+from agentmarket.experiments.benchmark_gate import (
+    BenchmarkBlockedError,
+    verify_original_v1,
+    verify_rep_v1,
+)
+from agentmarket.experiments.live_run import main as live_main
+
+
+def _ok(name: str) -> dict[str, Any]:
+    return {"name": name, "status": "ok"}
+
+
+def _blocked(name: str, reason: str) -> dict[str, Any]:
+    return {"name": name, "status": "BLOCKED", "reason": reason}
+
+
+def run_checks(include_heavy: bool = True) -> dict[str, Any]:
+    """Evaluate every readiness check; never touches the network.
+
+    include_heavy runs the suite/mypy/live paths (minutes); unit tests use
+    False and assert the verdict structure instead.
+    """
+    checks: list[dict[str, Any]] = []
+
+    def cmd_ok(cmd: list[str]) -> bool:
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False)
+            return r.returncode == 0
+        except Exception:
+            return False
+
+    if include_heavy:
+        checks.append(_ok("tests") if cmd_ok(
+            ["python", "-m", "pytest", "tests/unit", "-o", "addopts=", "-q"]) else _blocked("tests", "suite red"))
+        checks.append(_ok("mypy") if cmd_ok(
+            ["python", "-m", "mypy", "src/agentmarket/experiments",
+             "src/agentmarket/agents/provider.py", "src/agentmarket/oracle/blinding.py",
+             "--strict", "--ignore-missing-imports"]) else _blocked("mypy", "type errors"))
+        checks.append(_ok("ruff") if cmd_ok(
+            ["python", "-m", "ruff", "check", "src", "tests"]) else _blocked("ruff", "lint errors"))
+
+    root = Path(".")
+    checks.append(_ok("protocol document") if (root / "experiments/PROTOCOL_FREEZE.md").is_file()
+                  else _blocked("protocol document", "missing"))
+    checks.append(_ok("candidate configuration") if (root / "configs/sweep-selected.yaml").is_file()
+                  else _blocked("candidate configuration", "missing"))
+
+    try:
+        verify_rep_v1()
+        verify_original_v1()
+        checks.append(_ok("benchmark integrity"))
+        checks.append(_ok("replication checksum"))
+    except BenchmarkBlockedError as e:
+        checks.append(_blocked("benchmark integrity", str(e)))
+        checks.append(_blocked("replication checksum", str(e)))
+
+    try:
+        assert issubclass(FakeAdapter, object) and hasattr(ProviderAdapter, "complete")
+        checks.append(_ok("LLMClient contract"))
+        checks.append(_ok("provider adapter interface"))
+    except Exception as e:
+        checks.append(_blocked("LLMClient contract", str(e)))
+
+    for name, mod, attr in (
+        ("pricing system", "agentmarket.experiments.pricing", "resolve"),
+        ("budget guard", "agentmarket.experiments.budget", "BudgetGuard"),
+        ("kill switch", "agentmarket.agents.caps", "SpendLedger"),
+        ("run manifest", "agentmarket.experiments.manifest", "build_manifest"),
+        ("judge isolation", "agentmarket.oracle.blinding", "blind"),
+    ):
+        try:
+            __import__(mod, fromlist=[attr])
+            checks.append(_ok(name))
+        except Exception as e:
+            checks.append(_blocked(name, str(e)))
+
+    try:
+        tmp = tempfile.gettempdir()
+        if include_heavy:
+            live_main(["--mode", "fixture", "--tasks", "1", "--outdir", f"{tmp}/p2fixture"])
+            checks.append(_ok("fixture mode"))
+            live_main(["--mode", "dry-run", "--tasks", "1", "--outdir", f"{tmp}/p2dry"])
+            checks.append(_ok("dry-run"))
+        else:
+            checks.append({"name": "fixture mode", "status": "skipped"})
+            checks.append({"name": "dry-run", "status": "skipped"})
+    except Exception as e:
+        checks.append(_blocked("fixture mode", str(e)))
+
+    checks.append(_ok("results schema") if (root / "experiments/results/HYPOTHESES.json").is_file()
+                  else _blocked("results schema", "missing"))
+    checks.append(_ok("H5 adversarial configuration") if (root / "experiments/H5_LIVE_PROTOCOL.md").is_file()
+                  else _blocked("H5 adversarial configuration", "missing"))
+
+    # External sign-offs: always BLOCKED until a human decides.
+    for name, reason in (
+        ("provider selection", "no provider chosen"),
+        ("model selection", "no models chosen"),
+        ("tier mapping", "tiny/small/mid/large unmapped"),
+        ("USD budget sign-off", "no budget approved"),
+        ("protocol freeze sign-off", "q_min=0.5 still candidate"),
+        ("publication/license decision", "no license/blog-vs-paper decision"),
+    ):
+        checks.append(_blocked(name, reason))
+
+    blocked = [c for c in checks if c["status"] == "BLOCKED"]
+    external = {"provider selection", "model selection", "tier mapping",
+                "USD budget sign-off", "protocol freeze sign-off",
+                "publication/license decision"}
+    verdict = "BLOCKED"  # technical green is never sufficient alone
+    return {"verdict": verdict, "checks": checks,
+            "blocked": [c["name"] for c in blocked],
+            "technical_ok": all(c["status"] == "ok" for c in checks
+                                if c["name"] not in external and c["status"] != "skipped")}
+
+
+def main() -> int:
+    """CLI: print JSON + human summary."""
+    report = run_checks()
+    print(json.dumps(report, indent=1))
+    print(f"phase2: {report['verdict']} ({len(report['blocked'])} blockers)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

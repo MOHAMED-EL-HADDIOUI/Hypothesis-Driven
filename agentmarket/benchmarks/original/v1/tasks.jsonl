@@ -1,0 +1,200 @@
+{"budget": "100", "id": "b0", "payload": {"difficulty": "medium", "gold_rows": [[0, 1]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b1", "payload": {"difficulty": "easy", "gold_rows": [[1, 2]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b2", "payload": {"difficulty": "easy", "gold_rows": [[2, 3]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b3", "payload": {"difficulty": "hard", "gold_rows": [[3, 4]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b4", "payload": {"difficulty": "medium", "gold_rows": [[4, 5]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b5", "payload": {"difficulty": "medium", "gold_rows": [[5, 6]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b6", "payload": {"difficulty": "easy", "gold_rows": [[6, 7]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b7", "payload": {"difficulty": "easy", "gold_rows": [[7, 8]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b8", "payload": {"difficulty": "easy", "gold_rows": [[8, 9]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b9", "payload": {"difficulty": "easy", "gold_rows": [[9, 10]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b10", "payload": {"difficulty": "medium", "gold_rows": [[10, 11]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b11", "payload": {"difficulty": "medium", "gold_rows": [[11, 12]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b12", "payload": {"difficulty": "hard", "gold_rows": [[12, 13]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b13", "payload": {"difficulty": "medium", "gold_rows": [[13, 14]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b14", "payload": {"difficulty": "easy", "gold_rows": [[14, 15]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b15", "payload": {"difficulty": "medium", "gold_rows": [[15, 16]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b16", "payload": {"difficulty": "medium", "gold_rows": [[16, 17]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b17", "payload": {"difficulty": "medium", "gold_rows": [[17, 18]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b18", "payload": {"difficulty": "easy", "gold_rows": [[18, 19]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b19", "payload": {"difficulty": "medium", "gold_rows": [[19, 20]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b20", "payload": {"difficulty": "medium", "gold_rows": [[20, 21]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b21", "payload": {"difficulty": "medium", "gold_rows": [[21, 22]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b22", "payload": {"difficulty": "hard", "gold_rows": [[22, 23]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b23", "payload": {"difficulty": "medium", "gold_rows": [[23, 24]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b24", "payload": {"difficulty": "easy", "gold_rows": [[24, 25]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b25", "payload": {"difficulty": "medium", "gold_rows": [[25, 26]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b26", "payload": {"difficulty": "easy", "gold_rows": [[26, 27]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b27", "payload": {"difficulty": "easy", "gold_rows": [[27, 28]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b28", "payload": {"difficulty": "hard", "gold_rows": [[28, 29]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b29", "payload": {"difficulty": "hard", "gold_rows": [[29, 30]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b30", "payload": {"difficulty": "easy", "gold_rows": [[30, 31]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b31", "payload": {"difficulty": "medium", "gold_rows": [[31, 32]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b32", "payload": {"difficulty": "hard", "gold_rows": [[32, 33]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b33", "payload": {"difficulty": "easy", "gold_rows": [[33, 34]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b34", "payload": {"difficulty": "hard", "gold_rows": [[34, 35]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b35", "payload": {"difficulty": "easy", "gold_rows": [[35, 36]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b36", "payload": {"difficulty": "hard", "gold_rows": [[36, 37]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b37", "payload": {"difficulty": "medium", "gold_rows": [[37, 38]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b38", "payload": {"difficulty": "medium", "gold_rows": [[38, 39]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b39", "payload": {"difficulty": "hard", "gold_rows": [[39, 40]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b40", "payload": {"difficulty": "medium", "gold_rows": [[40, 41]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b41", "payload": {"difficulty": "medium", "gold_rows": [[41, 42]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b42", "payload": {"difficulty": "hard", "gold_rows": [[42, 43]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b43", "payload": {"difficulty": "hard", "gold_rows": [[43, 44]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b44", "payload": {"difficulty": "easy", "gold_rows": [[44, 45]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b45", "payload": {"difficulty": "medium", "gold_rows": [[45, 46]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b46", "payload": {"difficulty": "easy", "gold_rows": [[46, 47]], "hidden": true}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b47", "payload": {"difficulty": "easy", "gold_rows": [[47, 48]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b48", "payload": {"difficulty": "easy", "gold_rows": [[48, 49]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b49", "payload": {"difficulty": "easy", "gold_rows": [[49, 50]], "hidden": false}, "q_min": 0.7, "skill": "sql"}
+{"budget": "100", "id": "b50", "payload": {"difficulty": "medium", "gold": {"name": "ent-50"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b51", "payload": {"difficulty": "hard", "gold": {"name": "ent-51"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b52", "payload": {"difficulty": "hard", "gold": {"name": "ent-52"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b53", "payload": {"difficulty": "medium", "gold": {"name": "ent-53"}, "hidden": true}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b54", "payload": {"difficulty": "hard", "gold": {"name": "ent-54"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b55", "payload": {"difficulty": "easy", "gold": {"name": "ent-55"}, "hidden": true}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b56", "payload": {"difficulty": "easy", "gold": {"name": "ent-56"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b57", "payload": {"difficulty": "medium", "gold": {"name": "ent-57"}, "hidden": true}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b58", "payload": {"difficulty": "easy", "gold": {"name": "ent-58"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b59", "payload": {"difficulty": "medium", "gold": {"name": "ent-59"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b60", "payload": {"difficulty": "medium", "gold": {"name": "ent-60"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b61", "payload": {"difficulty": "medium", "gold": {"name": "ent-61"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b62", "payload": {"difficulty": "medium", "gold": {"name": "ent-62"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b63", "payload": {"difficulty": "easy", "gold": {"name": "ent-63"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b64", "payload": {"difficulty": "easy", "gold": {"name": "ent-64"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b65", "payload": {"difficulty": "easy", "gold": {"name": "ent-65"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b66", "payload": {"difficulty": "hard", "gold": {"name": "ent-66"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b67", "payload": {"difficulty": "medium", "gold": {"name": "ent-67"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b68", "payload": {"difficulty": "medium", "gold": {"name": "ent-68"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b69", "payload": {"difficulty": "medium", "gold": {"name": "ent-69"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b70", "payload": {"difficulty": "easy", "gold": {"name": "ent-70"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b71", "payload": {"difficulty": "easy", "gold": {"name": "ent-71"}, "hidden": true}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b72", "payload": {"difficulty": "medium", "gold": {"name": "ent-72"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b73", "payload": {"difficulty": "easy", "gold": {"name": "ent-73"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b74", "payload": {"difficulty": "medium", "gold": {"name": "ent-74"}, "hidden": true}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b75", "payload": {"difficulty": "hard", "gold": {"name": "ent-75"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b76", "payload": {"difficulty": "easy", "gold": {"name": "ent-76"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b77", "payload": {"difficulty": "easy", "gold": {"name": "ent-77"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b78", "payload": {"difficulty": "easy", "gold": {"name": "ent-78"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b79", "payload": {"difficulty": "easy", "gold": {"name": "ent-79"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b80", "payload": {"difficulty": "easy", "gold": {"name": "ent-80"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b81", "payload": {"difficulty": "medium", "gold": {"name": "ent-81"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b82", "payload": {"difficulty": "medium", "gold": {"name": "ent-82"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b83", "payload": {"difficulty": "easy", "gold": {"name": "ent-83"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b84", "payload": {"difficulty": "easy", "gold": {"name": "ent-84"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b85", "payload": {"difficulty": "medium", "gold": {"name": "ent-85"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b86", "payload": {"difficulty": "medium", "gold": {"name": "ent-86"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b87", "payload": {"difficulty": "easy", "gold": {"name": "ent-87"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b88", "payload": {"difficulty": "easy", "gold": {"name": "ent-88"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b89", "payload": {"difficulty": "hard", "gold": {"name": "ent-89"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b90", "payload": {"difficulty": "medium", "gold": {"name": "ent-90"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b91", "payload": {"difficulty": "easy", "gold": {"name": "ent-91"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b92", "payload": {"difficulty": "easy", "gold": {"name": "ent-92"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b93", "payload": {"difficulty": "hard", "gold": {"name": "ent-93"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b94", "payload": {"difficulty": "hard", "gold": {"name": "ent-94"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b95", "payload": {"difficulty": "hard", "gold": {"name": "ent-95"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b96", "payload": {"difficulty": "easy", "gold": {"name": "ent-96"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b97", "payload": {"difficulty": "easy", "gold": {"name": "ent-97"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b98", "payload": {"difficulty": "easy", "gold": {"name": "ent-98"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b99", "payload": {"difficulty": "easy", "gold": {"name": "ent-99"}, "hidden": false}, "q_min": 0.7, "skill": "extraction"}
+{"budget": "100", "id": "b100", "payload": {"difficulty": "medium", "gold": "summary-100", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b101", "payload": {"difficulty": "medium", "gold": "summary-101", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b102", "payload": {"difficulty": "hard", "gold": "summary-102", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b103", "payload": {"difficulty": "medium", "gold": "summary-103", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b104", "payload": {"difficulty": "medium", "gold": "summary-104", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b105", "payload": {"difficulty": "easy", "gold": "summary-105", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b106", "payload": {"difficulty": "medium", "gold": "summary-106", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b107", "payload": {"difficulty": "medium", "gold": "summary-107", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b108", "payload": {"difficulty": "easy", "gold": "summary-108", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b109", "payload": {"difficulty": "medium", "gold": "summary-109", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b110", "payload": {"difficulty": "easy", "gold": "summary-110", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b111", "payload": {"difficulty": "easy", "gold": "summary-111", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b112", "payload": {"difficulty": "easy", "gold": "summary-112", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b113", "payload": {"difficulty": "easy", "gold": "summary-113", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b114", "payload": {"difficulty": "easy", "gold": "summary-114", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b115", "payload": {"difficulty": "easy", "gold": "summary-115", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b116", "payload": {"difficulty": "medium", "gold": "summary-116", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b117", "payload": {"difficulty": "hard", "gold": "summary-117", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b118", "payload": {"difficulty": "medium", "gold": "summary-118", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b119", "payload": {"difficulty": "hard", "gold": "summary-119", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b120", "payload": {"difficulty": "easy", "gold": "summary-120", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b121", "payload": {"difficulty": "easy", "gold": "summary-121", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b122", "payload": {"difficulty": "easy", "gold": "summary-122", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b123", "payload": {"difficulty": "easy", "gold": "summary-123", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b124", "payload": {"difficulty": "medium", "gold": "summary-124", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b125", "payload": {"difficulty": "medium", "gold": "summary-125", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b126", "payload": {"difficulty": "medium", "gold": "summary-126", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b127", "payload": {"difficulty": "easy", "gold": "summary-127", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b128", "payload": {"difficulty": "easy", "gold": "summary-128", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b129", "payload": {"difficulty": "easy", "gold": "summary-129", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b130", "payload": {"difficulty": "medium", "gold": "summary-130", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b131", "payload": {"difficulty": "easy", "gold": "summary-131", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b132", "payload": {"difficulty": "hard", "gold": "summary-132", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b133", "payload": {"difficulty": "easy", "gold": "summary-133", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b134", "payload": {"difficulty": "medium", "gold": "summary-134", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b135", "payload": {"difficulty": "easy", "gold": "summary-135", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b136", "payload": {"difficulty": "easy", "gold": "summary-136", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b137", "payload": {"difficulty": "medium", "gold": "summary-137", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b138", "payload": {"difficulty": "hard", "gold": "summary-138", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b139", "payload": {"difficulty": "easy", "gold": "summary-139", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b140", "payload": {"difficulty": "medium", "gold": "summary-140", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b141", "payload": {"difficulty": "medium", "gold": "summary-141", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b142", "payload": {"difficulty": "easy", "gold": "summary-142", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b143", "payload": {"difficulty": "medium", "gold": "summary-143", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b144", "payload": {"difficulty": "medium", "gold": "summary-144", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b145", "payload": {"difficulty": "easy", "gold": "summary-145", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b146", "payload": {"difficulty": "easy", "gold": "summary-146", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b147", "payload": {"difficulty": "medium", "gold": "summary-147", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b148", "payload": {"difficulty": "easy", "gold": "summary-148", "hidden": false}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b149", "payload": {"difficulty": "easy", "gold": "summary-149", "hidden": true}, "q_min": 0.7, "skill": "summarization"}
+{"budget": "100", "id": "b150", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b151", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b152", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b153", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b154", "payload": {"difficulty": "hard", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b155", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b156", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b157", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b158", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b159", "payload": {"difficulty": "easy", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b160", "payload": {"difficulty": "easy", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b161", "payload": {"difficulty": "hard", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b162", "payload": {"difficulty": "easy", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b163", "payload": {"difficulty": "medium", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b164", "payload": {"difficulty": "easy", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b165", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b166", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b167", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b168", "payload": {"difficulty": "medium", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b169", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b170", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b171", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b172", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b173", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b174", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b175", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b176", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b177", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b178", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b179", "payload": {"difficulty": "medium", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b180", "payload": {"difficulty": "hard", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b181", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b182", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b183", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b184", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b185", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b186", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b187", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b188", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b189", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b190", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b191", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b192", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b193", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b194", "payload": {"difficulty": "easy", "hidden": true, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b195", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b196", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b197", "payload": {"difficulty": "medium", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b198", "payload": {"difficulty": "hard", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}
+{"budget": "100", "id": "b199", "payload": {"difficulty": "easy", "hidden": false, "tests": ["t1", "t2"]}, "q_min": 0.7, "skill": "code"}

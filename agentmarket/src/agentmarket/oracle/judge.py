@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from decimal import Decimal
+from pathlib import Path
 
 from agentmarket.core.models import Task
 from agentmarket.core.rng import SeededRNG
@@ -40,6 +43,25 @@ def generate_benchmark(n_per_skill: int = 50, seed: int = 1) -> list[Task]:
             )
             tid += 1
     return tasks
+
+
+def write_original_v1(root: str = "benchmarks/original/v1", seed: int = 1) -> str:
+    """Materialize the frozen original set (canonical LF + byte checksum)."""
+    tasks = generate_benchmark(50, seed=seed)
+    dest = Path(root)
+    dest.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for t in tasks:
+        lines.append(json.dumps({
+            "id": t.id, "skill": t.skill,
+            "payload": {k: (str(v) if isinstance(v, Decimal) else v) for k, v in t.payload.items()},
+            "budget": str(t.budget), "q_min": t.q_min,
+        }, sort_keys=True))
+    (dest / "tasks.jsonl").write_text("\n".join(lines) + "\n", newline="\n")
+    sha = hashlib.sha256((dest / "tasks.jsonl").read_bytes()).hexdigest()
+    (dest / "checksums.sha256").write_text(f"{sha}  tasks.jsonl\n", newline="\n")
+    (dest / "VERSION").write_text("original-v1 seed=1 n=200\n", newline="\n")
+    return str(dest)
 
 
 class LLMJudgeStub:

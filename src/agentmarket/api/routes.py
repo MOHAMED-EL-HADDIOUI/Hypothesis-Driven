@@ -88,6 +88,20 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
             return JSONResponse(status_code=413, content={"error": "payload_too_large"})
         return await call_next(request)
 
+    @app.middleware("http")
+    async def _observe(request: Any, call_next: Any) -> Any:
+        """Correlation ID, latency histogram, structured access log."""
+        from agentmarket import obs
+
+        correlation = request.headers.get("x-request-id", "") or obs.new_correlation_id()
+        route = request.url.path
+        with obs.timed(obs.request_latency, {"route": route}):
+            response = await call_next(request)
+        response.headers["x-request-id"] = correlation
+        obs.get_logger(event="http", route=route, status=response.status_code,
+                       correlation_id=correlation).info("request")
+        return response
+
     @app.post("/v1/agents")
     def register(a: AgentIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin"))) -> dict[str, object]:
         lc = _lc()
@@ -203,6 +217,18 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
     def healthz() -> dict[str, str]:
         """Liveness: process is alive (no dependency checks)."""
         return {"status": "ok"}
+
+    @app.get("/metrics")
+    def metrics() -> Any:
+        """Prometheus exposition (degraded message without the extra)."""
+        try:
+            from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+
+            from fastapi.responses import Response as _Response
+
+            return _Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+        except ImportError:
+            return {"metrics": "prometheus_client not installed"}
 
     @app.get("/readyz")
     def readyz() -> dict[str, object]:

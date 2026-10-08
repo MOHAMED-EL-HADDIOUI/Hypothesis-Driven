@@ -17,6 +17,13 @@ from agentmarket.core.models import Award, Bid, CapabilityCard, Task, TaskState
 from agentmarket.ledger.ledger import Ledger
 from agentmarket.ledger.transfers import TransferService
 from agentmarket.market.auction import ScoreWeights, clear_second_score
+from agentmarket.obs import (
+    auctions_failed_total,
+    auctions_total,
+    bids_submitted_total,
+    settlements_total,
+    tasks_created_total,
+)
 from agentmarket.reputation.reputation import ReputationStore
 
 
@@ -71,6 +78,7 @@ class MarketLifecycle:
         )
         self.log.append(ts, EventType.ESCROW_LOCKED, {"task_id": task.id, "poster_id": task.poster_id,
                                                       "amount": task.budget})
+        tasks_created_total.inc()
         return task
 
     async def open_auction(self, task_id: str) -> None:
@@ -85,6 +93,7 @@ class MarketLifecycle:
             EventType.BID_SUBMITTED,
             {"task_id": bid.task_id, "agent_id": bid.agent_id, "price": bid.price},
         )
+        bids_submitted_total.inc()
 
     async def clear_auction(self, task_id: str, seed: int = 0) -> Award | None:
         task = self.tasks[task_id]
@@ -105,6 +114,7 @@ class MarketLifecycle:
                       for b in self.bids.get(task_id, [])]},
         )
         if result.award is None:
+            auctions_failed_total.inc()
             return None
         rep = self.reputation.get_or_default(result.award.agent_id, task.skill)
         stake = self.transfers.calculate_stake(result.award.pay, rep.lcb(), rep.ucb())
@@ -120,6 +130,7 @@ class MarketLifecycle:
         )
         self.log.append(ts, EventType.STAKE_LOCKED, {"task_id": task_id, "agent_id": award.agent_id,
                                                      "amount": stake})
+        auctions_total.inc()
         return award
 
     async def submit_result(self, task_id: str, result: dict[str, object]) -> None:
@@ -149,9 +160,11 @@ class MarketLifecycle:
                                                 "pay": out.agent_pay,
                                                 "refund": out.poster_refund}
             )
+            settlements_total.labels(outcome="success").inc()
         else:
             self.ledger = self.transfers.settle_failure(self.ledger, task, award, ts)
             task.state = TaskState.FAILED
+            settlements_total.labels(outcome="failed").inc()
             self.log.append(ts, EventType.STAKE_SLASHED, {"task_id": task_id})
             self.log.append(ts, EventType.TASK_FAILED, {"task_id": task_id})
 

@@ -8,11 +8,22 @@ package imports without observability extras.
 
 from __future__ import annotations
 
+import contextlib
 import time
 import uuid
-from typing import Any
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
+from typing import TYPE_CHECKING, Any
 
 import structlog
+
+if TYPE_CHECKING:
+    from structlog.typing import EventDict, WrappedLogger
+
+try:
+    from opentelemetry import trace as _otel_trace
+except ImportError:
+    _otel_trace: Any = None
 
 _configured = False
 
@@ -57,9 +68,10 @@ def redact(obj: Any) -> Any:
     return obj
 
 
-def _drop_secrets(logger: Any, method: str, event_dict: dict[str, Any]) -> dict[str, Any]:
+def _drop_secrets(logger: WrappedLogger, method: str, event_dict: EventDict) -> EventDict:
     """structlog processor: scrub secrets before rendering."""
-    return redact(event_dict)
+    cleaned: EventDict = redact(event_dict)
+    return cleaned
 
 
 def new_correlation_id() -> str:
@@ -111,36 +123,27 @@ provider_latency = Histogram("provider_latency_seconds", "Provider latency", ["p
 judge_latency = Histogram("judge_latency_seconds", "Judge latency")
 
 
-def tracing_span(name: str, **attrs: Any):  # type: ignore[no-untyped-def]
+def tracing_span(name: str, **attrs: Any) -> Any:
     """OTel span when the SDK is present, else a no-op context manager."""
-    try:
-        from opentelemetry import trace
-
-        tracer = trace.get_tracer("agentmarket")
-        span = tracer.start_span(name)
-        for key, value in attrs.items():
-            span.set_attribute(key, str(value))
-        return span
-    except ImportError:
-        from contextlib import nullcontext
-
+    if _otel_trace is None:
         return nullcontext()
+    tracer = _otel_trace.get_tracer("agentmarket")
+    span = tracer.start_span(name)
+    for key, value in attrs.items():
+        span.set_attribute(key, str(value))
+    return span
 
 
-def timed(metric: Any, labels: dict[str, str] | None = None):  # type: ignore[no-untyped-def]
+def timed(metric: Any, labels: dict[str, str] | None = None) -> Any:
     """Context manager recording elapsed seconds into a histogram."""
-    from contextlib import contextmanager
-
     @contextmanager
-    def _ctx():
+    def _ctx() -> Iterator[None]:
         start = time.perf_counter()
         try:
             yield
         finally:
-            try:
+            with contextlib.suppress(Exception):
                 (metric.labels(**(labels or {})) if labels else metric).observe(
                     time.perf_counter() - start)
-            except Exception:
-                pass
 
     return _ctx()

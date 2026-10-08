@@ -45,6 +45,13 @@ TIER_AGENTS = {
     "mid": ("fx-mid", {"code": 0.8, "summarization": 0.8}),
     "large": ("fx-large", {"sql": 0.85, "code": 0.85, "summarization": 0.85, "extraction": 0.85}),
 }
+"""Single source of truth for fixture roster skills (live tiers resolve skills
+from their own capability cards; see resolution.resolve_tier)."""
+
+
+def _tier_skills() -> dict[str, dict[str, float]]:
+    """Fixture skill map derived from TIER_AGENTS (no second definition)."""
+    return {tier: dict(skills) for tier, (_, skills) in TIER_AGENTS.items()}
 
 
 def load_benchmark(name: str) -> tuple[list[Task], str, str]:
@@ -228,12 +235,7 @@ async def arun_pipeline(
             "spend": budget.total_spent}
 
 
-_TIER_SKILLS: dict[str, dict[str, float]] = {
-    "tiny": {"sql": 0.6},
-    "small": {"sql": 0.75, "extraction": 0.75},
-    "mid": {"code": 0.8, "summarization": 0.8},
-    "large": {"sql": 0.85, "code": 0.85, "summarization": 0.85, "extraction": 0.85},
-}
+_TIER_SKILLS: dict[str, dict[str, float]] = _tier_skills()
 
 
 def _main_live(args: Any) -> int:

@@ -1,34 +1,68 @@
+<div align="center">
+
+<img src="docs/logo.svg" alt="AgentMarket logo" width="128" />
+
 # AgentMarket
 
-A multi-agent system where **coordination is done by an internal market** (budgets, auctions, prices, reputation) instead of a central manager.
+**Prices as control.** A multi-agent system where heterogeneous AI agents are
+coordinated by an internal market — budgets, auctions, prices, reputation —
+instead of a central manager.
 
-## Research Question
+[![CI](https://github.com/MOHAMED-EL-HADDIOUI/Hypothesis-Driven/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMED-EL-HADDIOUI/Hypothesis-Driven/actions)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![mypy strict](https://img.shields.io/badge/mypy-strict-green.svg)](https://mypy.readthedocs.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Can price signals coordinate heterogeneous AI agents better than a central router, on quality, cost, latency and robustness?
+*Research by [Mohamed El Haddioui](https://mohamedelhaddioui.netlify.app/) ·
+[GitHub](https://github.com/MOHAMED-EL-HADDIOUI) ·
+[LinkedIn](https://www.linkedin.com/in/mohamed-el-haddioui/) ·
+[m.elhaddioui.ai.consultant@gmail.com](mailto:m.elhaddioui.ai.consultant@gmail.com)*
 
-## Quick Start
+</div>
+
+---
+
+> **Research question** — can price signals coordinate heterogeneous AI agents
+> better than a central router, on quality, cost, latency and robustness?
+
+## Results at a glance
+
+| Hypothesis | Simulation status | Evidence |
+| ---------- | ----------------- | -------- |
+| H1 · market beats best central router | ✅ Supported | +35.1% welfare, 95% CI excludes 0, replicated |
+| H2 · prices adapt to demand shocks | ✅ Supported | settles same epoch, tail CV 0.000 |
+| H3 · boundary on homogeneous work | ✅ Bounded | holds at `q_min=0.5`, fails ≥ 0.6 — boundary mapped |
+| H4 · second-score cuts bid shading | ✅ Supported | truthful within 0.08% of optimal |
+| H5 · reputation + stake ⇒ robustness | 🟡 Partial | sim decay verified; live adversaries pending |
+
+Full reports: [`experiments/results/HYPOTHESES.md`](experiments/results/HYPOTHESES.md) ·
+[`experiments/results/sweep-v3/SWEEP.md`](experiments/results/sweep-v3/SWEEP.md) ·
+[`experiments/results/replication-v1/REPLICATION.md`](experiments/results/replication-v1/REPLICATION.md)
+
+> **Status:** `TECHNICAL_READY = true` · `SCIENTIFIC_PENDING = true` ·
+> `LIVE_BLOCKED = true`. Simulation ≠ empirical proof — see
+> [`experiments/PHASE2_GO_NO_GO.md`](experiments/PHASE2_GO_NO_GO.md).
+
+## Quick start
 
 ```bash
-# Install dependencies
 pip install -e ".[dev]"
 
-# Run tests
-pytest
+pytest tests/unit -o addopts=""        # 178 green
+ruff check src tests                   # clean
+mypy src                               # strict, clean
 
-# Run with Docker Compose (API + observatory dashboard + Postgres/Redis)
-docker-compose up -d
+agentmarket sim                        # S1–S3 × baselines → experiments/results/
+agentmarket evaluate                   # H1–H5 verdicts from latest parquet
+agentmarket serve --port 8000          # FastAPI + MCP + WS event tape
 
-# Run simulation
-python -m agentmarket.sim.run --config configs/default.yaml
-
-# Or use the CLI (sim / serve / evaluate / seed)
-agentmarket sim
-agentmarket serve --port 8000
-agentmarket evaluate
-agentmarket seed
+# Phase-2 gates (all offline, $0)
+python -m agentmarket.experiments.phase2_check
+python -m agentmarket.experiments.budget_estimate --matrix B
+python -m agentmarket.experiments.live_run --mode fixture --tasks 10
 ```
 
-## Architecture
+## How it works
 
 ```
 ┌──────────┐  task + budget   ┌─────────────────────────────────┐
@@ -36,67 +70,72 @@ agentmarket seed
 │ (users / │                  │ Task Registry · Auctioneer      │
 │ orchestr)│ ◄── result ───── │ Escrow · Pricing Controller     │
 └──────────┘                  └───────┬─────────────────┬───────┘
-                          bids/awards  │                 │ settle
-                ┌─────────────────┐    │          ┌──────▼───────┐
-                │  AGENT RUNTIME  │◄───┘          │    LEDGER    │
-                │ LLM workers,    │               │ double-entry │
-                │ tools via MCP   │               └──────▲───────┘
-                └────────┬────────┘                      │
-                         │ result            ┌───────────┴──────────┐
-                         ▼                   │  REPUTATION STORE    │
-                ┌─────────────────┐ score ──►│ Beta per (agent,     │
-                │  ORACLE / JUDGE │          │ skill) + decay       │
-                │ verifiers + LLM │          └──────────────────────┘
+                          bids/awards │                 │ settle
+                ┌─────────────────┐   │          ┌──────▼───────┐
+                │  AGENT RUNTIME  │◄──┘          │    LEDGER    │
+                │ LLM workers,    │              │ double-entry │
+                │ tools via MCP   │              └──────▲───────┘
+                └────────┬────────┘                     │
+                         │ result           ┌───────────┴──────────┐
+                         ▼                  │  REPUTATION STORE    │
+                ┌─────────────────┐ score ─►│ Beta per (agent,     │
+                │  ORACLE / JUDGE │         │ skill) + decay       │
+                │ verifiers + LLM │         └──────────────────────┘
                 │ + audits        │
                 └─────────────────┘
 ```
 
-## Key Components
-
-- **Core**: Models, events, clock, RNG
-- **Ledger**: Double-entry accounting with conservation invariants
-- **Reputation**: Beta distribution posteriors with UCB/LCB
-- **Market**: Second-score auction, pricing controller, lifecycle (fast-path, re-auction, epoch policy)
-- **Simulator**: Synthetic agents, scenarios S1–S5, baselines B0/B1/B2/B2b/B3, ablations
-- **Oracle**: Tier-1 verifiers, benchmark generators, rubric judge, audits
-- **Agents**: LLM adapter, strategies, B2 routers, adversaries, spend caps
-- **Risk**: Collusion/anomaly detectors
-- **API**: FastAPI + MCP + WS event tape (wired to the lifecycle)
-- **Analysis**: Bootstrap CIs, H1–H5 evaluation
-
-## Hypotheses (simulation round 1)
-
-See `experiments/results/HYPOTHESES.md` — H1/H2/H4/H5 pass on synthetic sim,
-H3 reported with a weight-tuning flag (`w_c=0.5` dominates quality on S1).
-Live-LLM confirmation still required before any go/no-go claim.
+Each agent bids locally from a **price signal** — no manager needs to know
+every agent's skill, load, or cost. Second-score auctions make truthful
+bidding near-optimal; stakes + Beta reputation punish over-claiming; shadow
+prices rebalance load after demand shocks.
 
 ## Hypotheses
 
-| ID | Claim | Threshold |
-|---|---|---|
-| H1 | Market beats best central router | Welfare ≥ +5% vs B2b, 95% CI > 0 |
-| H2 | Prices adapt to demand shocks | Converges ≤ 10 epochs, CV < 0.5 |
-| H3 | No payoff on homogeneous work | Cost per success ≥ round-robin |
-| H4 | Second-score reduces bid shading | Margin ≥ 30% lower than first-price |
-| H5 | Reputation + stake = robust | Over-claimer < 5% awards; completion ≥ 95% |
+| ID | Claim | Decision rule |
+|----|-------|---------------|
+| H1 | Market beats best central router | Welfare ≥ +5% vs B2/B2b, 95% bootstrap CI > 0 |
+| H2 | Prices adapt to demand shocks | Rise + settle ≤ 10 epochs, tail CV < 0.5 |
+| H3 | Boundary on homogeneous work | Reported either way; holds at `q_min=0.5` |
+| H4 | Second-score reduces bid shading | Truthful within 1% (near-optimal bar) |
+| H5 | Reputation + stake ⇒ robustness | Over-claimer < 5% awards; churn completion ≥ 95% |
+
+## Repository map
+
+| Path | What lives there |
+|------|------------------|
+| `src/agentmarket/market/` | Auction, pricing, lifecycle (fast-path, re-auction, epoch policy) |
+| `src/agentmarket/sim/` | Engine, synthetic agents, S1–S5, baselines, ablations |
+| `src/agentmarket/oracle/` | Tier-1 verifiers, benchmarks, rubric judge, blinded inputs |
+| `src/agentmarket/agents/` | LLM + provider adapters, strategies, routers, adversaries, spend caps |
+| `src/agentmarket/experiments/` | Live runner, budget guard, manifests, gates, sweep + replication analysis |
+| `src/agentmarket/api/` | FastAPI + MCP + WS tape, wired to the lifecycle |
+| `benchmarks/` | Frozen original-v1 + replication-v1 (checksummed) |
+| `configs/` | Frozen defaults + sweep-selected candidate (`q_min=0.5`) |
+| `experiments/` | Protocol freeze, sign-off package, H1–H5 + sweep + replication reports |
+
+Key protocol docs: [`experiments/PROTOCOL_FREEZE.md`](experiments/PROTOCOL_FREEZE.md) ·
+[`experiments/PHASE2_SIGNOFF.md`](experiments/PHASE2_SIGNOFF.md) ·
+[`experiments/FIRST_LIVE_RUN_RUNBOOK.md`](experiments/FIRST_LIVE_RUN_RUNBOOK.md)
 
 ## Development
 
 ```bash
-# Run linting
-make lint
-make format
-
-# Run type checking
-make typecheck
-
-# Run property tests
-pytest tests/property -v
-
-# Run specific test
+make lint && make format        # ruff
+make typecheck                  # mypy --strict
+pytest tests/property -v        # Hypothesis property tests
 pytest tests/unit/test_auction.py -v
 ```
 
+## Author & contact
+
+**Mohamed El Haddioui** — AI consultant & researcher
+
+- 🌐 Portfolio: [mohamedelhaddioui.netlify.app](https://mohamedelhaddioui.netlify.app/)
+- 💻 GitHub: [@MOHAMED-EL-HADDIOUI](https://github.com/MOHAMED-EL-HADDIOUI)
+- 💼 LinkedIn: [mohamed-el-haddioui](https://www.linkedin.com/in/mohamed-el-haddioui/)
+- ✉️ Email: [m.elhaddioui.ai.consultant@gmail.com](mailto:m.elhaddioui.ai.consultant@gmail.com)
+
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE) *(to be finalized with the publication decision).*

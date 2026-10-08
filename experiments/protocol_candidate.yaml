@@ -1,4 +1,6 @@
-status: PENDING_APPROVAL
+status: FROZEN
+frozen_on: 2026-10-07
+frozen_by: researcher sign-off (see phase2_approval.yaml signoff_log)
 candidate:
   weights: { quality: 1.0, cost: 0.5, time: 0.002 }
   q_min: 0.5

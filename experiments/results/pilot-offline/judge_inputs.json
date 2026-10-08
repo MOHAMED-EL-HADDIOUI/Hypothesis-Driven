@@ -1,0 +1,190 @@
+[
+ {
+  "task_id": "b0",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "difficulty": "medium",
+    "hidden": false,
+    "gold_rows": [
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b0"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b1",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "difficulty": "easy",
+    "hidden": false,
+    "gold_rows": [
+     [
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b1"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b18",
+  "skill": "sql",
+  "task_view": {
+   "skill": "sql",
+   "payload": {
+    "difficulty": "easy",
+    "hidden": false,
+    "gold_rows": [
+     [
+      18,
+      19
+     ]
+    ]
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b18"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b50",
+  "skill": "extraction",
+  "task_view": {
+   "skill": "extraction",
+   "payload": {
+    "difficulty": "medium",
+    "hidden": false,
+    "gold": {
+     "name": "ent-50"
+    }
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b50"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b51",
+  "skill": "extraction",
+  "task_view": {
+   "skill": "extraction",
+   "payload": {
+    "difficulty": "hard",
+    "hidden": false,
+    "gold": {
+     "name": "ent-51"
+    }
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b51"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b100",
+  "skill": "summarization",
+  "task_view": {
+   "skill": "summarization",
+   "payload": {
+    "difficulty": "medium",
+    "hidden": false,
+    "gold": "summary-100"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b100"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b102",
+  "skill": "summarization",
+  "task_view": {
+   "skill": "summarization",
+   "payload": {
+    "difficulty": "hard",
+    "hidden": false,
+    "gold": "summary-102"
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b102"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b150",
+  "skill": "code",
+  "task_view": {
+   "skill": "code",
+   "payload": {
+    "difficulty": "easy",
+    "hidden": false,
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b150"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b151",
+  "skill": "code",
+  "task_view": {
+   "skill": "code",
+   "payload": {
+    "difficulty": "medium",
+    "hidden": false,
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b151"
+  },
+  "rubric_version": "tier1"
+ },
+ {
+  "task_id": "b162",
+  "skill": "code",
+  "task_view": {
+   "skill": "code",
+   "payload": {
+    "difficulty": "easy",
+    "hidden": true,
+    "tests": [
+     "t1",
+     "t2"
+    ]
+   }
+  },
+  "result_view": {
+   "output": "fixture-result:fixture-1-b162"
+  },
+  "rubric_version": "tier1"
+ }
+]

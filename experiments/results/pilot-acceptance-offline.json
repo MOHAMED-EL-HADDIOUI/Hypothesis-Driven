@@ -1,0 +1,16 @@
+{
+ "pass": false,
+ "verdict": "PILOT_REJECTED",
+ "settled": 5,
+ "errors": 0,
+ "spend": 0.0,
+ "checks": {
+  "connectivity_errors_le2": true,
+  "completed_ge8": false,
+  "spend_within_cap": true,
+  "prompt_versions_recorded": true,
+  "records_complete": true
+ },
+ "manifest_present": true,
+ "judge_inputs_present": true
+}

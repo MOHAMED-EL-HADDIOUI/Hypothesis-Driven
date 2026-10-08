@@ -1,6 +1,6 @@
 """Offline approval rehearsal: post-approval flow with zero network.
 
-Uses an in-memory all-true approval (the real manifest is verified PENDING
+Uses an in-memory all-true approval (the real manifest is verified unchanged
 before and after), mock adapters, and synthetic acceptance artifacts.
 Labels everything OFFLINE APPROVAL REHEARSAL / NOT RESEARCH EVIDENCE.
 Reproduce: python -m agentmarket.experiments.rehearsal --outdir <dir>
@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     dest.mkdir(parents=True, exist_ok=True)
 
     real_before = load_approval()
-    assert real_before.get("status") == "PENDING", "real approval must stay PENDING"
+    before_status = real_before.get("status")
     shadow = shadow_approval()
 
     # 1. scope: pilot allowed, main denied without acceptance
@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
                            acceptance={"pass": True}) == "main"
 
     real_after = load_approval()
-    assert real_after.get("status") == "PENDING", "real approval must stay PENDING"
+    assert real_after == real_before, "real approval manifest must be byte-unchanged"
     report = {
         "label": LABEL,
         "benchmark": args.benchmark,
@@ -90,13 +90,14 @@ def main(argv: list[str] | None = None) -> int:
                           "MAIN_EXPERIMENT_ALLOWED-shadow"],
         "pilot_acceptance": acceptance,
         "spend_usd": out["spend"],
-        "real_approval_untouched": real_after.get("status") == "PENDING",
+        "real_approval_untouched": real_after == real_before,
+        "real_approval_status": before_status,
     }
     (dest / "REHEARSAL.md").write_text(
         f"# {LABEL}\n\nBenchmark: {args.benchmark}\n"
         f"Pilot acceptance: {acceptance['verdict']}\n"
         f"Main scope in shadow: granted after acceptance (in-memory only).\n"
-        f"Real approval manifest: still PENDING (verified before and after).\n"
+        f"Real approval manifest: unchanged ({before_status}, verified before and after).\n"
         "This run proves the post-approval flow works. It is NOT research evidence.\n")
     (dest / "rehearsal.json").write_text(json.dumps(report, indent=1, default=str))
     print(f"rehearsal complete: {acceptance['verdict']} -> {dest}")

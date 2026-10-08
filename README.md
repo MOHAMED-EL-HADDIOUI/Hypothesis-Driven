@@ -12,7 +12,7 @@ Its reference implementation is the **AgentMarket** engine.
 [![CI](https://github.com/MOHAMED-EL-HADDIOUI/Hypothesis-Driven/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMED-EL-HADDIOUI/Hypothesis-Driven/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-green.svg)](https://mypy.readthedocs.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 *Research by [Mohamed El Haddioui](https://mohamedelhaddioui.netlify.app/) ·
 [GitHub](https://github.com/MOHAMED-EL-HADDIOUI) ·
@@ -40,8 +40,9 @@ Full reports: [`experiments/results/HYPOTHESES.md`](experiments/results/HYPOTHES
 [`experiments/results/sweep-v3/SWEEP.md`](experiments/results/sweep-v3/SWEEP.md) ·
 [`experiments/results/replication-v1/REPLICATION.md`](experiments/results/replication-v1/REPLICATION.md)
 
-> **Status:** `TECHNICAL_READY = true` · `SCIENTIFIC_PENDING = true` ·
-> `LIVE_BLOCKED = true`. Simulation ≠ empirical proof — see
+> **Status:** `TECHNICAL_READY = true` · approvals granted 2026-10-07 ·
+> `PILOT_ALLOWED = true` · `MAIN_EXPERIMENT_ALLOWED = false` (needs a passing
+> real pilot). Simulation ≠ empirical proof — see
 > [`experiments/PHASE2_GO_NO_GO.md`](experiments/PHASE2_GO_NO_GO.md).
 
 ## Quick start
@@ -139,4 +140,5 @@ pytest tests/unit/test_auction.py -v
 
 ## License
 
-MIT — see [LICENSE](LICENSE) *(to be finalized with the publication decision).*
+Apache-2.0 for code — see [LICENSE](LICENSE). Benchmark and evaluation data
+are licensed separately (private until pilot acceptance).

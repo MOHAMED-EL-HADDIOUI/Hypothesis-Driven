@@ -34,7 +34,8 @@ def test_offline_surface_without_sockets(monkeypatch, tmp_path):
     assert live_main(["--mode", "mock", "--tasks", "2", "--outdir", str(tmp_path / "mo")]) == 0
     assert live_main(["--mode", "dry-run", "--tasks", "2", "--outdir", str(tmp_path / "dr")]) == 0
     rep = run_checks(include_heavy=False)
-    assert rep["verdict"] == "BLOCKED" and rep["live_execution_allowed"] is False
+    assert rep["verdict"] == "PILOT_READY" and rep["live_execution_allowed"] is True
+    assert rep["main_experiment_allowed"] is False  # no real pilot acceptance
     s = summarize(str(tmp_path / "fx"))
     assert s["completed_tasks"] + s["failed_tasks"] == 2
     assert s["total_cost_usd"] == 0.0

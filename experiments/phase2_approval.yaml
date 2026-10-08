@@ -1,19 +1,27 @@
-status: PENDING
-# Auditable boundary between recommendation and authorization.
-# ALL fields must be true before live execution is allowed.
-# Edit ONLY by explicit human sign-off (record date + approver in signoff_log).
+status: APPROVED
+# All six decisions approved by the researcher on 2026-10-07.
+# See signoff_log below. Live execution additionally requires credentials,
+# a registered provider adapter, and a passing real pilot acceptance artifact.
 provider:
-  approved: false
+  approved: true
 models:
-  approved: false
+  approved: true
 tier_mapping:
-  approved: false
+  approved: true
 budget:
-  approved: false
+  approved: true
 protocol:
-  approved: false
+  approved: true
 publication:
-  approved: false
+  approved: true
 license:
-  approved: false
-signoff_log: []
+  approved: true
+signoff_log:
+  - date: 2026-10-07
+    approver: researcher
+    decisions:
+      - Matrix B tiers/models exactly as documented (no substitution)
+      - budget per-run $25 / global $70 (hard caps enforced)
+      - protocol freeze with q_min=0.5 (sole intentional change vs defaults)
+      - publication: technical paper; benchmarks private until acceptance
+      - code license: Apache-2.0; benchmark data licensed separately

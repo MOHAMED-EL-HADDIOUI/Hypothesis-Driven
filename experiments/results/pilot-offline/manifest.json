@@ -1,0 +1,42 @@
+{
+ "run_id": "fixture-1",
+ "protocol_version": "PROTOCOL_FREEZE.md#candidate",
+ "git_commit": "5ea4653257522d621f7d2411a2f73bbe4d929e92",
+ "config_hash": "a3448460a8931396",
+ "benchmark_version": "original-v1",
+ "benchmark_checksum": "3aa621faa921884d83a372bf3be98e691147eab88950b9be330adb0cbd1846dd",
+ "task_ids": [
+  "b0",
+  "b1",
+  "b18",
+  "b50",
+  "b51",
+  "b100",
+  "b102",
+  "b150",
+  "b151",
+  "b162"
+ ],
+ "seed": 1,
+ "provider": "fixture",
+ "models": {
+  "tiny": "fixture-mini",
+  "small": "fixture-mini",
+  "mid": "fixture-mini",
+  "large": "fixture-mini"
+ },
+ "pricing_version": "fixture-v1",
+ "judge_version": "tier1",
+ "budget_limit_usd": 25.0,
+ "actual_spend_usd": 0.0,
+ "termination_reason": "complete",
+ "software_version": "0.1.0",
+ "timestamp": "2026-10-08T01:18:15.837074+00:00",
+ "prompt_versions": {
+  "sql": "SQL-v1",
+  "extraction": "EXTRACTION-v1",
+  "summarization": "SUMMARY-v1",
+  "code": "CODE-v1",
+  "judge": "JUDGE-v1"
+ }
+}

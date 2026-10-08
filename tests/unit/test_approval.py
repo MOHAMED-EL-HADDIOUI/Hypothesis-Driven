@@ -8,10 +8,10 @@ import yaml
 
 from agentmarket.agents.adversarial import Colluder, OverClaimer
 from agentmarket.experiments.approval import (
+    APPROVAL_FIELDS,
     NotApprovedError,
     is_fully_approved,
     is_protocol_approved,
-    load_approval,
     require_approval,
 )
 from agentmarket.experiments.budget_estimate import estimate_campaign
@@ -28,11 +28,11 @@ def _approved():
 
 
 def test_pending_manifest_denies():
-    m = load_approval()
-    assert m["status"] == "PENDING"
-    assert not is_fully_approved(m)
+    pending = {"status": "PENDING",
+               **{f: {"approved": False} for f in APPROVAL_FIELDS}}
+    assert not is_fully_approved(pending)
     with pytest.raises(NotApprovedError):
-        require_approval(m)
+        require_approval(pending)
 
 
 def test_full_approval_authorizes():
@@ -43,10 +43,12 @@ def test_full_approval_authorizes():
 
 def test_three_state_gate_current_values():
     rep = run_checks(include_heavy=False)
-    assert rep["technical_ok"] in (True, False)
-    assert rep["scientific_signoff"] is False  # protocol not approved
-    assert rep["live_execution_allowed"] is False
-    assert rep["verdict"] == "BLOCKED"
+    assert rep["technical_ok"] is True
+    assert rep["scientific_signoff"] is True  # protocol approved 2026-10-07
+    assert rep["live_execution_allowed"] is True
+    assert rep["pilot_allowed"] is True
+    assert rep["main_experiment_allowed"] is False  # no real pilot acceptance yet
+    assert rep["verdict"] == "PILOT_READY"
 
 
 def test_first_run_config_still_refused():
@@ -57,7 +59,7 @@ def test_first_run_config_still_refused():
 def test_candidate_vs_frozen_diff():
     cand = yaml.safe_load(Path("experiments/protocol_candidate.yaml").read_text())
     frozen = yaml.safe_load(Path("configs/default.yaml").read_text())
-    assert cand["status"] == "PENDING_APPROVAL"
+    assert cand["status"] == "FROZEN"  # frozen by sign-off 2026-10-07
     assert cand["diff_vs_preregistered"]["q_min"] == {"from": 0.7, "to": 0.5}
     assert frozen["weights"] == {"quality": 1.0, "cost": 0.5, "time": 0.002}
 

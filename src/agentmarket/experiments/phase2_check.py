@@ -115,16 +115,30 @@ def run_checks(include_heavy: bool = True,
     checks.append(_ok("H5 adversarial configuration") if (root / "experiments/H5_LIVE_PROTOCOL.md").is_file()
                   else _blocked("H5 adversarial configuration", "missing"))
 
-    # External sign-offs: always BLOCKED until a human decides.
-    for name, reason in (
-        ("provider selection", "no provider chosen"),
-        ("model selection", "no models chosen"),
-        ("tier mapping", "tiny/small/mid/large unmapped"),
-        ("USD budget sign-off", "no budget approved"),
-        ("protocol freeze sign-off", "q_min=0.5 still candidate"),
-        ("publication/license decision", "no license/blog-vs-paper decision"),
-    ):
-        checks.append(_blocked(name, reason))
+    try:
+        manifest = approval_override if approval_override is not None else load_approval()
+    except Exception:
+        manifest = {"status": "PENDING"}
+
+    # External sign-offs mirror the approval manifest (no hidden requirements:
+    # these six fields are the complete list).
+    def _ext(name: str, ok: bool, reason: str) -> None:
+        checks.append(_ok(name) if ok else _blocked(name, reason))
+
+    _ext("provider selection", bool((manifest.get("provider") or {}).get("approved", False)),
+         "no provider chosen")
+    _ext("model selection", bool((manifest.get("models") or {}).get("approved", False)),
+         "no models chosen")
+    _ext("tier mapping", bool((manifest.get("tier_mapping") or {}).get("approved", False)),
+         "tiny/small/mid/large unmapped")
+    _ext("USD budget sign-off", bool((manifest.get("budget") or {}).get("approved", False)),
+         "no budget approved")
+    _ext("protocol freeze sign-off", bool((manifest.get("protocol") or {}).get("approved", False)),
+         "q_min=0.5 still candidate")
+    _ext("publication/license decision",
+         bool((manifest.get("publication") or {}).get("approved", False)
+              and (manifest.get("license") or {}).get("approved", False)),
+         "no license/blog-vs-paper decision")
 
     blocked = [c for c in checks if c["status"] == "BLOCKED"]
     external = {"provider selection", "model selection", "tier mapping",
@@ -132,10 +146,6 @@ def run_checks(include_heavy: bool = True,
                 "publication/license decision"}
     technical_ok = all(c["status"] == "ok" for c in checks
                        if c["name"] not in external and c["status"] != "skipped")
-    try:
-        manifest = approval_override if approval_override is not None else load_approval()
-    except Exception:
-        manifest = {"status": "PENDING"}
     scientific_signoff = bool(is_protocol_approved(manifest))
     live_allowed = bool(technical_ok and is_fully_approved(manifest))
     pilot_allowed = bool(live_allowed)  # approval gates the pilot, nothing else does

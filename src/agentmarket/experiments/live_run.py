@@ -187,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--mock-failure", default="timeout")
     p.add_argument("--adversarial", action="store_true",
                    help="H5 adversarial run (requires main scope + acceptance)")
+    p.add_argument("--pilot", action="store_true",
+                   help="restrict to the frozen 10-task pilot manifest")
     args = p.parse_args(argv)
 
     cfg = {"mode": args.mode}
@@ -211,7 +213,13 @@ def main(argv: list[str] | None = None) -> int:
             f"scope {scope} authorized but no provider adapter registered: "
             "live execution impossible in this build")
     tasks, version, checksum = load_benchmark(args.benchmark)
-    tasks = tasks[: args.tasks]
+    if args.pilot:
+        wanted = json.loads(Path("experiments/results/pilot-manifest.json").read_text())["task_ids"]
+        tasks = [t for t in tasks if t.id in wanted]
+        if len(tasks) != len(wanted):
+            raise ValueError("pilot manifest IDs missing from benchmark")
+    else:
+        tasks = tasks[: args.tasks]
     adapter: ProviderAdapter = FakeAdapter(mode="ok" if args.mode != "mock" else args.mock_failure)
     budget = BudgetGuard(run_id=f"{args.mode}-{args.seed}")
     fixture_scores = (

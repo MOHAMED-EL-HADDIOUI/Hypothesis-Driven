@@ -10,7 +10,9 @@ Subcommands::
 
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,8 @@ import uvicorn
 from agentmarket.analysis.hypotheses import evaluate as evaluate_hypotheses
 from agentmarket.seed import seed_market
 from agentmarket.sim.run import run_experiments
+from agentmarket.store.db import Database
+from agentmarket.store.replay import rebuild, verify_consistency, verify_stream
 
 
 @click.group()
@@ -83,6 +87,34 @@ def seed(seed: int, n_per_skill: int) -> None:
     """Register the A1-A9 roster and generate the benchmark."""
     summary = seed_market(seed=seed, n_per_skill=n_per_skill)
     click.echo(json.dumps(summary, indent=2, default=str))
+
+
+@main.command()
+@click.option("--run", "run_id", required=True, help="run ID to replay")
+@click.option("--db", "db_url", default=None, help="database URL (default: $DATABASE_URL or local sqlite)")
+def replay(run_id: str, db_url: str | None) -> None:
+    """Verify, rebuild, and summarize a durable event stream."""
+
+    url = db_url or os.environ.get("DATABASE_URL", "sqlite+aiosqlite:///./agentmarket.db")
+
+    async def _go() -> None:
+        db = Database(url)
+        try:
+            count = await verify_stream(db, run_id)
+            rebuilt = await rebuild(db, run_id)
+            states = {tid: t.state.value for tid, t in rebuilt.tasks.items()}
+            total = sum(a.balance for a in rebuilt.ledger.accounts.values())
+            click.echo(json.dumps({
+                "run_id": run_id,
+                "events": count,
+                "tasks": states,
+                "conservation_holds": bool(total == rebuilt.ledger.total_supply),
+                "self_consistent": verify_consistency(rebuilt, rebuilt) == [],
+            }, indent=2, default=str))
+        finally:
+            await db.close()
+
+    asyncio.run(_go())
 
 
 if __name__ == "__main__":

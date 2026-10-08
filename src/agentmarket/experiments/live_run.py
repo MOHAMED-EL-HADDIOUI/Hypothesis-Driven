@@ -113,8 +113,7 @@ def run_pipeline(
     """
     scripted = RubricJudge(rubric_version=judge_version, scores=fixture_scores or {})
     lc = MarketLifecycle(total_supply=Decimal("1000000"))
-    ts = lc._now()
-    lc.ledger = lc.ledger.grant("poster", Decimal("100000"), ts)
+    lc.fund_poster("poster", Decimal("100000"), ref_task="genesis")
     roster = agents or {
         tier: LLMAgent(id=aid, card=CapabilityCard(skills=skills, tier=tier))
         for tier, (aid, skills) in TIER_AGENTS.items()

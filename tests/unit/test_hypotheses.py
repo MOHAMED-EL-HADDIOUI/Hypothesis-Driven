@@ -11,8 +11,11 @@ def _fixture_parquet(tmp_path) -> str:
     for scenario in ("S1", "S2"):
         for seed in (1, 2, 3):
             out = run_simulation(
-                {"scenario": scenario, "methods": ["B0", "B1", "B2", "B2b", "B3", "M"],
-                 "tasks": 10},
+                {
+                    "scenario": scenario,
+                    "methods": ["B0", "B1", "B2", "B2b", "B3", "M"],
+                    "tasks": 10,
+                },
                 seed=seed,
             )
             for e in out["events"]:

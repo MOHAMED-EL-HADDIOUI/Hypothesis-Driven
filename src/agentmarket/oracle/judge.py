@@ -52,11 +52,20 @@ def write_original_v1(root: str = "benchmarks/original/v1", seed: int = 1) -> st
     dest.mkdir(parents=True, exist_ok=True)
     lines = []
     for t in tasks:
-        lines.append(json.dumps({
-            "id": t.id, "skill": t.skill,
-            "payload": {k: (str(v) if isinstance(v, Decimal) else v) for k, v in t.payload.items()},
-            "budget": str(t.budget), "q_min": t.q_min,
-        }, sort_keys=True))
+        lines.append(
+            json.dumps(
+                {
+                    "id": t.id,
+                    "skill": t.skill,
+                    "payload": {
+                        k: (str(v) if isinstance(v, Decimal) else v) for k, v in t.payload.items()
+                    },
+                    "budget": str(t.budget),
+                    "q_min": t.q_min,
+                },
+                sort_keys=True,
+            )
+        )
     (dest / "tasks.jsonl").write_text("\n".join(lines) + "\n", newline="\n")
     sha = hashlib.sha256((dest / "tasks.jsonl").read_bytes()).hexdigest()
     (dest / "checksums.sha256").write_text(f"{sha}  tasks.jsonl\n", newline="\n")

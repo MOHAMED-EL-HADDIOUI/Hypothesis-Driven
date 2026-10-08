@@ -27,17 +27,20 @@ async def test_shared_client_reused_and_closed():
 
 async def test_async_transport_end_to_end():
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={
-            "choices": [{"message": {"content": "done"}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 4, "completion_tokens": 2, "total_tokens": 6}})
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "done"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 4, "completion_tokens": 2, "total_tokens": 6},
+            },
+        )
 
     manager = ClientManager()
     await manager.client()
     # Swap in a mock transport at the httpx level (no network, real client path).
     mock_client = httpx.AsyncClient(transport=MockTransport(handler))
     manager._client = mock_client
-    adapter = OpenAIAdapter(model="m", tier="t", api_key="k",
-                            transport=async_transport(manager))
+    adapter = OpenAIAdapter(model="m", tier="t", api_key="k", transport=async_transport(manager))
     resp = await adapter.complete("hi", request_id="a1", max_retries=1)
     assert (resp.input_tokens, resp.output_tokens, resp.error_type) == (4, 2, None)
     await manager.aclose()
@@ -47,8 +50,13 @@ async def test_async_transport_end_to_end():
 async def test_arun_pipeline_uses_one_loop():
     tasks, _, _ = load_benchmark("replication-v1")
     tasks = tasks[:3]
-    out = await arun_pipeline(tasks, FakeAdapter(mode="ok"), "r1", 1,
-                              BudgetGuard(run_id="r1"),
-                              fixture_scores={t.id: 0.9 for t in tasks})
+    out = await arun_pipeline(
+        tasks,
+        FakeAdapter(mode="ok"),
+        "r1",
+        1,
+        BudgetGuard(run_id="r1"),
+        fixture_scores={t.id: 0.9 for t in tasks},
+    )
     assert len(out["records"]) == 3
     assert asyncio.get_running_loop().is_running()

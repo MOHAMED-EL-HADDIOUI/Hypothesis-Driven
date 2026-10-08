@@ -26,8 +26,11 @@ def _no_dns(*args, **kwargs):
 
 def test_offline_surface_without_sockets(monkeypatch, tmp_path):
     monkeypatch.setattr(socket.socket, "connect", _no_external)
-    monkeypatch.setattr(socket, "create_connection", lambda *a, **k: (_ for _ in ()).throw(
-        AssertionError("external network attempted")))
+    monkeypatch.setattr(
+        socket,
+        "create_connection",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("external network attempted")),
+    )
     monkeypatch.setattr(socket, "getaddrinfo", _no_dns)
     assert estimate_campaign("B")["campaign_expected_usd"] > 0
     assert live_main(["--mode", "fixture", "--tasks", "2", "--outdir", str(tmp_path / "fx")]) == 0
@@ -46,10 +49,27 @@ def test_offline_surface_without_sockets(monkeypatch, tmp_path):
 def test_live_record_schema_and_redaction(tmp_path):
     assert live_main(["--mode", "fixture", "--tasks", "3", "--outdir", str(tmp_path)]) == 0
     recs = [json.loads(line) for line in (tmp_path / "records.jsonl").read_text().splitlines()]
-    required = ("task_id", "skill", "agent_id", "tier", "model", "bid", "allocation",
-                "prompt_version", "request_id", "response", "tokens", "latency_ms",
-                "quality_score", "judge", "payment", "actual_provider_cost_usd",
-                "reputation", "agent_balance", "terminated")
+    required = (
+        "task_id",
+        "skill",
+        "agent_id",
+        "tier",
+        "model",
+        "bid",
+        "allocation",
+        "prompt_version",
+        "request_id",
+        "response",
+        "tokens",
+        "latency_ms",
+        "quality_score",
+        "judge",
+        "payment",
+        "actual_provider_cost_usd",
+        "reputation",
+        "agent_balance",
+        "terminated",
+    )
     for r in recs:
         for k in required:
             assert k in r, k

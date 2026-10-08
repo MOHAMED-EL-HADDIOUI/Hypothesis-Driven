@@ -8,9 +8,17 @@ from agentmarket.oracle.calibration import calibrate, load_dataset, status
 
 
 def test_calibration_computes_on_real_labels(tmp_path):
-    rows = [{"task_id": f"t{i}", "skill": "sql", "judge_score": 0.9 if i % 2 == 0 else 0.1,
-             "human_score": 0.9 if i % 2 == 0 else 0.1,
-             "judge_model": "m", "judge_prompt_version": "JUDGE-v1"} for i in range(10)]
+    rows = [
+        {
+            "task_id": f"t{i}",
+            "skill": "sql",
+            "judge_score": 0.9 if i % 2 == 0 else 0.1,
+            "human_score": 0.9 if i % 2 == 0 else 0.1,
+            "judge_model": "m",
+            "judge_prompt_version": "JUDGE-v1",
+        }
+        for i in range(10)
+    ]
     path = tmp_path / "labels.jsonl"
     path.write_text("\n".join(json.dumps(r) for r in rows))
     samples = load_dataset(str(path))

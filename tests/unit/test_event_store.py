@@ -50,10 +50,21 @@ async def test_tampered_event_detected(tmp_path):
     db = Database(f"sqlite+aiosqlite:///{tmp_path}/e.db")
     await db.init()
     async with db.session() as s:
-        s.add(StoredEvent(run_id="r", event_id="tampered-1", event_type="x", aggregate_id="a",
-                          actor_id=None, ts=datetime(2026, 1, 1, tzinfo=UTC),
-                          schema_version=1, correlation_id="c", causation_id=None,
-                          payload={"k": "v"}, checksum="bogus"))
+        s.add(
+            StoredEvent(
+                run_id="r",
+                event_id="tampered-1",
+                event_type="x",
+                aggregate_id="a",
+                actor_id=None,
+                ts=datetime(2026, 1, 1, tzinfo=UTC),
+                schema_version=1,
+                correlation_id="c",
+                causation_id=None,
+                payload={"k": "v"},
+                checksum="bogus",
+            )
+        )
         await s.commit()
     with pytest.raises(ReplayError):
         await verify_stream(db, "r")

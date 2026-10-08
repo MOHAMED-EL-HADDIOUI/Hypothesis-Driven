@@ -14,8 +14,14 @@ def _run(mode="ok", n=6):
     tasks, _, _ = load_benchmark("replication-v1")
     tasks = tasks[:n]
     scores = {t.id: (0.85 if i % 2 == 0 else 0.2) for i, t in enumerate(tasks)}
-    out = run_pipeline(tasks, FakeAdapter(mode=mode), f"t-{mode}", 1,
-                       BudgetGuard(run_id=f"t-{mode}"), fixture_scores=scores)
+    out = run_pipeline(
+        tasks,
+        FakeAdapter(mode=mode),
+        f"t-{mode}",
+        1,
+        BudgetGuard(run_id=f"t-{mode}"),
+        fixture_scores=scores,
+    )
     return out
 
 
@@ -49,9 +55,15 @@ def test_live_cli_blocked_without_config():
 
 
 def test_same_analysis_consumes_both():
-    fx = [e.payload.get("score", 0) for e in _run("ok")["lifecycle"].log.replay()
-          if e.type.value == "evaluation_done"]
-    mk = [e.payload.get("score", 0) for e in _run("timeout")["lifecycle"].log.replay()
-          if e.type.value == "evaluation_done"]
+    fx = [
+        e.payload.get("score", 0)
+        for e in _run("ok")["lifecycle"].log.replay()
+        if e.type.value == "evaluation_done"
+    ]
+    mk = [
+        e.payload.get("score", 0)
+        for e in _run("timeout")["lifecycle"].log.replay()
+        if e.type.value == "evaluation_done"
+    ]
     assert bootstrap_ci([float(x) for x in fx], 50, seed=1)[0] <= 1.0
     assert isinstance(mk, list)

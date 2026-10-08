@@ -23,7 +23,7 @@ from agentmarket.oracle.replication import (
 from agentmarket.sim.engine import run_simulation
 
 ORIGINAL_SEED = 1
-POOL_DIFFICULTY = (["easy"] * 20 + ["medium"] * 20 + ["hard"] * 10)
+POOL_DIFFICULTY = ["easy"] * 20 + ["medium"] * 20 + ["hard"] * 10
 
 
 def build_original_pool(seed: int = ORIGINAL_SEED) -> list[dict[str, object]]:
@@ -76,9 +76,15 @@ def h1_effect(
     mean_d = sum(deltas) / len(deltas)
     mean_b = sum(base_means) / len(base_means)
     uplift = mean_d / abs(mean_b) if mean_b else 0.0
-    return {"label": label, "delta_mean": mean_d, "uplift": uplift,
-            "ci_lo": ci_lo, "ci_hi": ci_hi,
-            "uplift_note": "uplift vs base reported in REPLICATION.md", "pass": bool(ci_lo > 0)}
+    return {
+        "label": label,
+        "delta_mean": mean_d,
+        "uplift": uplift,
+        "ci_lo": ci_lo,
+        "ci_hi": ci_hi,
+        "uplift_note": "uplift vs base reported in REPLICATION.md",
+        "pass": bool(ci_lo > 0),
+    }
 
 
 def main(outdir: str = "experiments/results/replication-v1") -> int:
@@ -112,8 +118,13 @@ def main(outdir: str = "experiments/results/replication-v1") -> int:
             indent=1,
             default=str,
         )
-    rep_sel, orig_sel = results["selected-c079"]["replication"], results["selected-c079"]["original"]
-    rel_gap = abs(rep_sel["delta_mean"] - orig_sel["delta_mean"]) / max(1e-9, abs(orig_sel["delta_mean"]))
+    rep_sel, orig_sel = (
+        results["selected-c079"]["replication"],
+        results["selected-c079"]["original"],
+    )
+    rel_gap = abs(rep_sel["delta_mean"] - orig_sel["delta_mean"]) / max(
+        1e-9, abs(orig_sel["delta_mean"])
+    )
     replicated = bool(rep_sel["pass"] and orig_sel["pass"] and rel_gap < 0.5)
     lines = [
         "# Replication v1 (simulation)",

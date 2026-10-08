@@ -45,7 +45,9 @@ def require_roles(*roles: str):  # type: ignore[no-untyped-def]
 
 async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
     """Client-safe error envelope (never stack traces or secrets)."""
-    return JSONResponse(status_code=exc.status_code, content={"error": exc.code, "detail": str(exc)})
+    return JSONResponse(
+        status_code=exc.status_code, content={"error": exc.code, "detail": str(exc)}
+    )
 
 
 def rate_limited(route: str):  # type: ignore[no-untyped-def]

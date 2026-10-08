@@ -22,15 +22,19 @@ def require_live_ready(cfg: dict[str, Any]) -> None:
     pricing = cfg.get("pricing", {}) or {}
     budget = cfg.get("budget", {}) or {}
     exp = cfg.get("experiment", {}) or {}
-    missing = [k for k, v in {
-        "provider.name": provider.get("name"),
-        "models": models or None,
-        "pricing.version": pricing.get("version"),
-        "budget.max_usd_per_run": budget.get("max_usd_per_run"),
-        "budget.max_usd_total": budget.get("max_usd_total"),
-        "experiment.benchmark": exp.get("benchmark"),
-        "experiment.protocol_version": exp.get("protocol_version"),
-    }.items() if v is None]
+    missing = [
+        k
+        for k, v in {
+            "provider.name": provider.get("name"),
+            "models": models or None,
+            "pricing.version": pricing.get("version"),
+            "budget.max_usd_per_run": budget.get("max_usd_per_run"),
+            "budget.max_usd_total": budget.get("max_usd_total"),
+            "experiment.benchmark": exp.get("benchmark"),
+            "experiment.protocol_version": exp.get("protocol_version"),
+        }.items()
+        if v is None
+    ]
     if any(not (m or {}).get("model") for m in models.values()):
         missing.append("models.*.model")
     if missing:

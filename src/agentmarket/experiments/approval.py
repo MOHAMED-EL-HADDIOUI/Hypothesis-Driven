@@ -7,8 +7,15 @@ from typing import Any
 
 import yaml
 
-APPROVAL_FIELDS = ("provider", "models", "tier_mapping", "budget", "protocol",
-                   "publication", "license")
+APPROVAL_FIELDS = (
+    "provider",
+    "models",
+    "tier_mapping",
+    "budget",
+    "protocol",
+    "publication",
+    "license",
+)
 
 
 class NotApprovedError(Exception):

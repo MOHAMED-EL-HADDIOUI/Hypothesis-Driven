@@ -20,9 +20,13 @@ def test_tiny_sweep_runs(tmp_path):
         outdir=str(tmp_path / "sweep"),
     )
     assert len(rows) == 2
-    assert {"h1_pass", "h1_ci_lo", "h1_ci_hi", "m_s1_cost_per_success", "b1_s1_cost_per_success"} <= set(
-        rows[0]
-    )
+    assert {
+        "h1_pass",
+        "h1_ci_lo",
+        "h1_ci_hi",
+        "m_s1_cost_per_success",
+        "b1_s1_cost_per_success",
+    } <= set(rows[0])
 
 
 def test_select_prefers_spec_defaults_on_ties():

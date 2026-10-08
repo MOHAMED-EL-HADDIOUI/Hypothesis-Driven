@@ -71,24 +71,35 @@ def load_benchmark(name: str) -> tuple[list[Task], str, str]:
     return tasks, version, checksum
 
 
-def _call_cost_usd(resp: Any, provider: str, model: str,
-                     pricing: dict[str, Any] | None, per_request_cap: float) -> float:
+def _call_cost_usd(
+    resp: Any, provider: str, model: str, pricing: dict[str, Any] | None, per_request_cap: float
+) -> float:
     """Actual provider cost from reported usage; unknown usage charged at cap."""
     if resp.input_tokens < 0 or resp.output_tokens < 0:
         return per_request_cap
     if pricing is None:
         return 0.0
-    price = resolve(provider, model, str(pricing.get("version")), {
-        k: v for k, v in pricing.items() if k != "version"})
+    price = resolve(
+        provider,
+        model,
+        str(pricing.get("version")),
+        {k: v for k, v in pricing.items() if k != "version"},
+    )
     return estimate_cost(resp.input_tokens, resp.output_tokens, price)
 
 
-async def _ajudge_via_model(judge_adapter: ProviderAdapter, run_id: str, task: Task,
-                      output: str) -> tuple[float, Any]:
+async def _ajudge_via_model(
+    judge_adapter: ProviderAdapter, run_id: str, task: Task, output: str
+) -> tuple[float, Any]:
     """Score a blinded candidate with the judge model (JSON {score} or 0.0)."""
-    prompt = render("judge", {"skill": task.skill,
-                               "reference": json.dumps(task.payload.get("gold", ""), default=str)[:500],
-                               "candidate": output[:2000]})
+    prompt = render(
+        "judge",
+        {
+            "skill": task.skill,
+            "reference": json.dumps(task.payload.get("gold", ""), default=str)[:500],
+            "candidate": output[:2000],
+        },
+    )
     resp = await judge_adapter.complete(prompt, request_id=f"{run_id}-{task.id}-judge")
     try:
         parsed = json.loads(resp.output_text)
@@ -99,8 +110,12 @@ async def _ajudge_via_model(judge_adapter: ProviderAdapter, run_id: str, task: T
 
 
 async def arun_pipeline(
-    tasks: list[Task], adapter: ProviderAdapter, run_id: str, seed: int,
-    budget: BudgetGuard, judge_version: str = "tier1",
+    tasks: list[Task],
+    adapter: ProviderAdapter,
+    run_id: str,
+    seed: int,
+    budget: BudgetGuard,
+    judge_version: str = "tier1",
     fixture_scores: dict[str, float] | None = None,
     max_retries: int = 2,
     judge_adapter: ProviderAdapter | None = None,
@@ -145,14 +160,20 @@ async def arun_pipeline(
             records.append({"task_id": task.id, "terminated": "no_award"})
             continue
         prompt_version = get_version(task.skill)
-        prompt = render(task.skill, {"question": task.payload.get("question", ""),
-                                     "table": task.payload.get("table", ""),
-                                     "document": task.payload.get("document", ""),
-                                     "passage": task.payload.get("passage", ""),
-                                     "spec": task.payload.get("spec", ""),
-                                     "tests": task.payload.get("tests", []),
-                                     "skill": task.skill,
-                                     "reference": "", "candidate": ""})
+        prompt = render(
+            task.skill,
+            {
+                "question": task.payload.get("question", ""),
+                "table": task.payload.get("table", ""),
+                "document": task.payload.get("document", ""),
+                "passage": task.payload.get("passage", ""),
+                "spec": task.payload.get("spec", ""),
+                "tests": task.payload.get("tests", []),
+                "skill": task.skill,
+                "reference": "",
+                "candidate": "",
+            },
+        )
         resp = None
         winner_tier = next(a.card.tier for a in roster.values() if a.id == award.agent_id)
         exec_adapter = (tier_adapters or {}).get(winner_tier, adapter)
@@ -160,47 +181,99 @@ async def arun_pipeline(
             budget.check_estimate(estimate_per_call)
             resp = await exec_adapter.complete(prompt, request_id=f"{run_id}-{task.id}")
             resp = replace(resp, retry_count=attempt)
-            model_cost = _call_cost_usd(resp, exec_adapter.provider_name,
-                                        getattr(exec_adapter, "model", "?"),
-                                        pricing, budget.per_request)
-            budget.record_actual(task.id, "model", estimated=estimate_per_call,
-                                 actual=model_cost, billable=model_cost > 0,
-                                 usage_known=resp.input_tokens >= 0)
-            lc.log.append(lc._now(), EventType.LLM_CALL,
-                          {"task_id": task.id, "attempt": attempt,
-                           "error": resp.error_type, "tokens": resp.total_tokens,
-                           "cost_usd": model_cost})
+            model_cost = _call_cost_usd(
+                resp,
+                exec_adapter.provider_name,
+                getattr(exec_adapter, "model", "?"),
+                pricing,
+                budget.per_request,
+            )
+            budget.record_actual(
+                task.id,
+                "model",
+                estimated=estimate_per_call,
+                actual=model_cost,
+                billable=model_cost > 0,
+                usage_known=resp.input_tokens >= 0,
+            )
+            lc.log.append(
+                lc._now(),
+                EventType.LLM_CALL,
+                {
+                    "task_id": task.id,
+                    "attempt": attempt,
+                    "error": resp.error_type,
+                    "tokens": resp.total_tokens,
+                    "cost_usd": model_cost,
+                },
+            )
             if resp.error_type is None or not is_retryable(resp.error_type):
                 break
         assert resp is not None
-        model_cost = _call_cost_usd(resp, exec_adapter.provider_name,
-                                    getattr(exec_adapter, "model", "?"),
-                                    pricing, budget.per_request)
-        result: dict[str, object] = {"output": resp.output_text, "request": resp.to_dict(),
-                                     "prompt_version": prompt_version,
-                                     "prompt_chars": len(prompt)}
+        model_cost = _call_cost_usd(
+            resp,
+            exec_adapter.provider_name,
+            getattr(exec_adapter, "model", "?"),
+            pricing,
+            budget.per_request,
+        )
+        result: dict[str, object] = {
+            "output": resp.output_text,
+            "request": resp.to_dict(),
+            "prompt_version": prompt_version,
+            "prompt_chars": len(prompt),
+        }
         await lc.submit_result(task.id, result)
-        ji = blind({"id": task.id, "skill": task.skill, "payload": task.payload},
-                   result, {"agent_id": award.agent_id}, rubric_version="tier1")
+        ji = blind(
+            {"id": task.id, "skill": task.skill, "payload": task.payload},
+            result,
+            {"agent_id": award.agent_id},
+            rubric_version="tier1",
+        )
         judge_inputs.append(ji.to_dict())
-        tier1 = verify_tier1(task, {**result, "rows": task.payload.get("gold_rows"),
-                                    "fields": task.payload.get("gold", {}),
-                                    "text": result["output"], "passed": 0})
+        tier1 = verify_tier1(
+            task,
+            {
+                **result,
+                "rows": task.payload.get("gold_rows"),
+                "fields": task.payload.get("gold", {}),
+                "text": result["output"],
+                "passed": 0,
+            },
+        )
         judge_cost = 0.0
         if judge_adapter is not None:
             budget.check_estimate(estimate_per_call)
-            llm_score, judge_resp = await _ajudge_via_model(judge_adapter, run_id, task,
-                                                     str(result["output"]))
-            judge_cost = _call_cost_usd(judge_resp, judge_adapter.provider_name,
-                                        getattr(judge_adapter, "model", "?"),
-                                        pricing, budget.per_request)
-            budget.record_actual(task.id, "judge", estimated=estimate_per_call,
-                                 actual=judge_cost, billable=judge_cost > 0,
-                                 usage_known=judge_resp.input_tokens >= 0)
-            lc.log.append(lc._now(), EventType.LLM_CALL,
-                          {"task_id": task.id, "attempt": 0, "kind": "judge",
-                           "error": judge_resp.error_type, "tokens": judge_resp.total_tokens,
-                           "cost_usd": judge_cost})
+            llm_score, judge_resp = await _ajudge_via_model(
+                judge_adapter, run_id, task, str(result["output"])
+            )
+            judge_cost = _call_cost_usd(
+                judge_resp,
+                judge_adapter.provider_name,
+                getattr(judge_adapter, "model", "?"),
+                pricing,
+                budget.per_request,
+            )
+            budget.record_actual(
+                task.id,
+                "judge",
+                estimated=estimate_per_call,
+                actual=judge_cost,
+                billable=judge_cost > 0,
+                usage_known=judge_resp.input_tokens >= 0,
+            )
+            lc.log.append(
+                lc._now(),
+                EventType.LLM_CALL,
+                {
+                    "task_id": task.id,
+                    "attempt": 0,
+                    "kind": "judge",
+                    "error": judge_resp.error_type,
+                    "tokens": judge_resp.total_tokens,
+                    "cost_usd": judge_cost,
+                },
+            )
             score = llm_score
         else:
             score = scripted.score(task.id, result) if fixture_scores is not None else tier1
@@ -212,27 +285,38 @@ async def arun_pipeline(
             budget.record_actual(task.id, "judge", estimated=0.0, actual=0.0, billable=False)
         await lc.evaluate_and_settle(task.id, score)
         rep = lc.reputation.get_or_default(award.agent_id, task.skill)
-        records.append({
-            "task_id": task.id, "skill": task.skill,
-            "agent_id": award.agent_id, "tier": next(
-                a.card.tier for a in roster.values() if a.id == award.agent_id),
-            "model": getattr(exec_adapter, "model", "fixture-mini"),
-            "bid": next((b for b in bids if b["agent_id"] == award.agent_id), None),
-            "allocation": {"pay": str(award.pay), "stake": str(award.stake)},
-            "prompt_version": prompt_version, "prompt_chars": len(prompt),
-            "request_id": f"{run_id}-{task.id}", "response": resp.to_dict(),
-            "tokens": {"in": resp.input_tokens, "out": resp.output_tokens},
-            "latency_ms": resp.latency_ms, "retries": resp.retry_count,
-            "quality_score": score, "judge": {"version": "tier1", "tier1": tier1},
-            "payment": {"pay_awarded": str(award.pay)},
-            "actual_provider_cost_usd": model_cost,
-            "judge_cost_usd": judge_cost,
-            "reputation": {"mean": rep.mean, "ucb": rep.ucb()},
-            "agent_balance": str(lc.ledger.get_balance(award.agent_id)),
-            "terminated": lc.tasks[task.id].state.value,
-        })
-    return {"lifecycle": lc, "judge_inputs": judge_inputs, "records": records,
-            "spend": budget.total_spent}
+        records.append(
+            {
+                "task_id": task.id,
+                "skill": task.skill,
+                "agent_id": award.agent_id,
+                "tier": next(a.card.tier for a in roster.values() if a.id == award.agent_id),
+                "model": getattr(exec_adapter, "model", "fixture-mini"),
+                "bid": next((b for b in bids if b["agent_id"] == award.agent_id), None),
+                "allocation": {"pay": str(award.pay), "stake": str(award.stake)},
+                "prompt_version": prompt_version,
+                "prompt_chars": len(prompt),
+                "request_id": f"{run_id}-{task.id}",
+                "response": resp.to_dict(),
+                "tokens": {"in": resp.input_tokens, "out": resp.output_tokens},
+                "latency_ms": resp.latency_ms,
+                "retries": resp.retry_count,
+                "quality_score": score,
+                "judge": {"version": "tier1", "tier1": tier1},
+                "payment": {"pay_awarded": str(award.pay)},
+                "actual_provider_cost_usd": model_cost,
+                "judge_cost_usd": judge_cost,
+                "reputation": {"mean": rep.mean, "ucb": rep.ucb()},
+                "agent_balance": str(lc.ledger.get_balance(award.agent_id)),
+                "terminated": lc.tasks[task.id].state.value,
+            }
+        )
+    return {
+        "lifecycle": lc,
+        "judge_inputs": judge_inputs,
+        "records": records,
+        "spend": budget.total_spent,
+    }
 
 
 _TIER_SKILLS: dict[str, dict[str, float]] = _tier_skills()
@@ -259,39 +343,70 @@ def _main_live(args: Any) -> int:
         per_request=2.0,
         per_run=float(budget_cfg.get("max_usd_per_run") or 25.0),
         total=float(budget_cfg.get("max_usd_total") or 25.0),
-        run_id=f"live-{args.seed}")
-    pricing_arg: dict[str, Any] = {"version": pricing.get("version"),
-                                   **{k: v for k, v in pricing.items() if k != "version"}}
-    adapters = {t: build_adapter(r.provider, r.model, t, api_key_from_env(r.provider))
-                for t, r in resolved.items()}
-    judge_adapter = build_adapter(judge_pair[0], judge_pair[1], "judge",
-                                  api_key_from_env(judge_pair[0]))
+        run_id=f"live-{args.seed}",
+    )
+    pricing_arg: dict[str, Any] = {
+        "version": pricing.get("version"),
+        **{k: v for k, v in pricing.items() if k != "version"},
+    }
+    adapters = {
+        t: build_adapter(r.provider, r.model, t, api_key_from_env(r.provider))
+        for t, r in resolved.items()
+    }
+    judge_adapter = build_adapter(
+        judge_pair[0], judge_pair[1], "judge", api_key_from_env(judge_pair[0])
+    )
     tasks_all, version, checksum = load_benchmark(args.benchmark)
     if args.pilot:
-        wanted_ids = json.loads(Path("experiments/results/pilot-manifest.json").read_text())["task_ids"]
+        wanted_ids = json.loads(Path("experiments/results/pilot-manifest.json").read_text())[
+            "task_ids"
+        ]
         tasks = [t for t in tasks_all if t.id in wanted_ids]
     else:
         tasks = tasks_all[: args.tasks]
     acceptance = _production_acceptance()
     try:
-        scope = authorize_scope(approval, args.benchmark, [t.id for t in tasks],
-                                acceptance=acceptance, adversaries=args.adversarial)
+        scope = authorize_scope(
+            approval,
+            args.benchmark,
+            [t.id for t in tasks],
+            acceptance=acceptance,
+            adversaries=args.adversarial,
+        )
     except ScopeDeniedError as e:
         raise LiveNotReadyError(str(e)) from e
-    roster = {t: LLMAgent(id=f"live-{t}", card=CapabilityCard(
-        skills=dict(_TIER_SKILLS[t]), tier=t)) for t in resolved}
-    out = run_pipeline(tasks, adapters["small"], f"live-{args.seed}", args.seed, budget,
-                       judge_adapter=judge_adapter, pricing=pricing_arg,
-                       estimate_per_call=0.05, agents=roster, tier_adapters=adapters)
+    roster = {
+        t: LLMAgent(id=f"live-{t}", card=CapabilityCard(skills=dict(_TIER_SKILLS[t]), tier=t))
+        for t in resolved
+    }
+    out = run_pipeline(
+        tasks,
+        adapters["small"],
+        f"live-{args.seed}",
+        args.seed,
+        budget,
+        judge_adapter=judge_adapter,
+        pricing=pricing_arg,
+        estimate_per_call=0.05,
+        agents=roster,
+        tier_adapters=adapters,
+    )
     manifest = build_manifest(
-        run_id=f"live-{args.seed}", protocol_version=str(cfg.get("protocol_version", "PROTOCOL_FREEZE.md")),
+        run_id=f"live-{args.seed}",
+        protocol_version=str(cfg.get("protocol_version", "PROTOCOL_FREEZE.md")),
         config_hash=config_hash_of(cfg),
-        benchmark_version=version, benchmark_checksum=checksum,
-        task_ids=[t.id for t in tasks], seed=args.seed, provider="multi",
+        benchmark_version=version,
+        benchmark_checksum=checksum,
+        task_ids=[t.id for t in tasks],
+        seed=args.seed,
+        provider="multi",
         models={t: f"{r.provider}/{r.model}" for t, r in resolved.items()},
-        pricing_version=str(pricing.get("version")), judge_version="llm",
-        budget_limit_usd=budget.total, actual_spend_usd=out["spend"],
-        termination_reason="complete", software_version="0.1.0",
+        pricing_version=str(pricing.get("version")),
+        judge_version="llm",
+        budget_limit_usd=budget.total,
+        actual_spend_usd=out["spend"],
+        termination_reason="complete",
+        software_version="0.1.0",
     )
     manifest["prompt_versions"] = dict(PROMPT_VERSIONS)
     manifest["auth_scope"] = scope
@@ -307,8 +422,12 @@ def _main_live(args: Any) -> int:
 
 
 def run_pipeline(
-    tasks: list[Task], adapter: ProviderAdapter, run_id: str, seed: int,
-    budget: BudgetGuard, judge_version: str = "tier1",
+    tasks: list[Task],
+    adapter: ProviderAdapter,
+    run_id: str,
+    seed: int,
+    budget: BudgetGuard,
+    judge_version: str = "tier1",
     fixture_scores: dict[str, float] | None = None,
     max_retries: int = 2,
     judge_adapter: ProviderAdapter | None = None,
@@ -318,9 +437,23 @@ def run_pipeline(
     tier_adapters: dict[str, ProviderAdapter] | None = None,
 ) -> dict[str, Any]:
     """Synchronous wrapper (single event loop) around :func:`arun_pipeline`."""
-    return asyncio.run(arun_pipeline(
-        tasks, adapter, run_id, seed, budget, judge_version, fixture_scores,
-        max_retries, judge_adapter, pricing, estimate_per_call, agents, tier_adapters))
+    return asyncio.run(
+        arun_pipeline(
+            tasks,
+            adapter,
+            run_id,
+            seed,
+            budget,
+            judge_version,
+            fixture_scores,
+            max_retries,
+            judge_adapter,
+            pricing,
+            estimate_per_call,
+            agents,
+            tier_adapters,
+        )
+    )
 
 
 def _production_acceptance() -> dict[str, Any] | None:
@@ -345,10 +478,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--outdir", default="experiments/results/live-fixture")
     p.add_argument("--mock-failure", default="timeout")
-    p.add_argument("--adversarial", action="store_true",
-                   help="H5 adversarial run (requires main scope + acceptance)")
-    p.add_argument("--pilot", action="store_true",
-                   help="restrict to the frozen 10-task pilot manifest")
+    p.add_argument(
+        "--adversarial",
+        action="store_true",
+        help="H5 adversarial run (requires main scope + acceptance)",
+    )
+    p.add_argument(
+        "--pilot", action="store_true", help="restrict to the frozen 10-task pilot manifest"
+    )
     args = p.parse_args(argv)
 
     if args.mode == "live":
@@ -368,17 +505,25 @@ def main(argv: list[str] | None = None) -> int:
         if args.mode in ("fixture", "mock", "dry-run")
         else None
     )
-    out = run_pipeline(tasks, adapter, f"{args.mode}-{args.seed}", args.seed, budget,
-                       fixture_scores=fixture_scores)
+    out = run_pipeline(
+        tasks, adapter, f"{args.mode}-{args.seed}", args.seed, budget, fixture_scores=fixture_scores
+    )
     manifest = build_manifest(
-        run_id=f"{args.mode}-{args.seed}", protocol_version="PROTOCOL_FREEZE.md#candidate",
+        run_id=f"{args.mode}-{args.seed}",
+        protocol_version="PROTOCOL_FREEZE.md#candidate",
         config_hash=config_hash_of({"mode": args.mode, "benchmark": args.benchmark}),
-        benchmark_version=version, benchmark_checksum=checksum,
-        task_ids=[t.id for t in tasks], seed=args.seed, provider="fixture",
+        benchmark_version=version,
+        benchmark_checksum=checksum,
+        task_ids=[t.id for t in tasks],
+        seed=args.seed,
+        provider="fixture",
         models=dict.fromkeys(TIER_AGENTS, "fixture-mini"),
-        pricing_version="fixture-v1", judge_version="tier1",
-        budget_limit_usd=budget.total, actual_spend_usd=out["spend"],
-        termination_reason="complete", software_version="0.1.0",
+        pricing_version="fixture-v1",
+        judge_version="tier1",
+        budget_limit_usd=budget.total,
+        actual_spend_usd=out["spend"],
+        termination_reason="complete",
+        software_version="0.1.0",
     )
     manifest["prompt_versions"] = dict(PROMPT_VERSIONS)
     dest = Path(args.outdir)

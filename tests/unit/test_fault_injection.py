@@ -24,23 +24,34 @@ def _transport(status: int, payload: dict | None = None, exc: Exception | None =
     return handler
 
 
-@pytest.mark.parametrize("status,payload,expected", [
-    (200, {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10}}, None),
-    (429, {}, "rate_limit"),
-    (500, {}, "transient"),
-    (502, {}, "transient"),
-    (200, {"bogus": True}, "malformed"),
-    (200, {"choices": [{"message": {"content": "x"}, "finish_reason": "stop"}]}, "unknown_usage"),
-    (400, {"error": {"code": "context_length_exceeded"}}, "context_overflow"),
-    (400, {"error": {"code": "invalid_request_error"}}, "permanent"),
-])
+@pytest.mark.parametrize(
+    "status,payload,expected",
+    [
+        (
+            200,
+            {
+                "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10},
+            },
+            None,
+        ),
+        (429, {}, "rate_limit"),
+        (500, {}, "transient"),
+        (502, {}, "transient"),
+        (200, {"bogus": True}, "malformed"),
+        (
+            200,
+            {"choices": [{"message": {"content": "x"}, "finish_reason": "stop"}]},
+            "unknown_usage",
+        ),
+        (400, {"error": {"code": "context_length_exceeded"}}, "context_overflow"),
+        (400, {"error": {"code": "invalid_request_error"}}, "permanent"),
+    ],
+)
 async def test_fault_matrix(status, payload, expected):
 
-
     manager = ClientManager()
-    manager._client = httpx.AsyncClient(
-        transport=MockTransport(_transport(status, payload)))
+    manager._client = httpx.AsyncClient(transport=MockTransport(_transport(status, payload)))
     adapter = OpenAIAdapter(model="m", tier="t", api_key="k", transport=async_transport(manager))
     resp = await adapter.complete("hi", request_id="f1", max_retries=0)
     assert resp.error_type == expected
@@ -54,11 +65,13 @@ async def test_retryable_fault_retries_and_books_ledger():
         attempts["n"] += 1
         if attempts["n"] < 3:
             return httpx.Response(429, json={})
-        return httpx.Response(200, json={
-            "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10}})
-
-
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10},
+            },
+        )
 
     manager = ClientManager()
     manager._client = httpx.AsyncClient(transport=MockTransport(handler))
@@ -72,7 +85,6 @@ async def test_retryable_fault_retries_and_books_ledger():
 
 
 async def test_timeout_maps_and_terminates():
-
 
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.TimeoutException("slow", request=request)

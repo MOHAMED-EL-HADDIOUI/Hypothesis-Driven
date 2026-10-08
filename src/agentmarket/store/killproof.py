@@ -56,7 +56,9 @@ async def _phase2(db_url: str, sidecar: Path) -> None:
     assert {tid: t.state.value for tid, t in rebuilt.tasks.items()} == expected["states"]
     assert {k: str(v.balance) for k, v in rebuilt.ledger.accounts.items()} == expected["balances"]
     award = rebuilt.awards["t1"]
-    assert award.agent_id == expected["award"]["agent"] and str(award.pay) == expected["award"]["pay"]
+    assert (
+        award.agent_id == expected["award"]["agent"] and str(award.pay) == expected["award"]["pay"]
+    )
     # Conservation must hold after reload: the ultimate ledger invariant.
     total = sum(v.balance for v in rebuilt.ledger.accounts.values())
     assert total == rebuilt.ledger.total_supply, f"conservation violated: {total}"

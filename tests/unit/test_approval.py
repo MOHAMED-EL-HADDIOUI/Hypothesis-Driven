@@ -22,14 +22,25 @@ from agentmarket.risk.collusion import detect_bid_correlation, detect_win_rotati
 
 
 def _approved():
-    return {"status": "APPROVED", **{f: {"approved": True} for f in (
-        "provider", "models", "tier_mapping", "budget", "protocol",
-        "publication", "license")}}
+    return {
+        "status": "APPROVED",
+        **{
+            f: {"approved": True}
+            for f in (
+                "provider",
+                "models",
+                "tier_mapping",
+                "budget",
+                "protocol",
+                "publication",
+                "license",
+            )
+        },
+    }
 
 
 def test_pending_manifest_denies():
-    pending = {"status": "PENDING",
-               **{f: {"approved": False} for f in APPROVAL_FIELDS}}
+    pending = {"status": "PENDING", **{f: {"approved": False} for f in APPROVAL_FIELDS}}
     assert not is_fully_approved(pending)
     with pytest.raises(NotApprovedError):
         require_approval(pending)
@@ -68,7 +79,10 @@ def test_estimator_matches_signoff_json():
     doc = json.loads(Path("experiments/phase2_signoff.json").read_text())
     assert doc["status"] == "PENDING" and doc["recommended_matrix"] == "B"
     for k in "ABC":
-        assert doc["matrices"][k]["campaign_expected_usd"] == estimate_campaign(k)["campaign_expected_usd"]
+        assert (
+            doc["matrices"][k]["campaign_expected_usd"]
+            == estimate_campaign(k)["campaign_expected_usd"]
+        )
 
 
 def test_h5_config_activates_adversaries():

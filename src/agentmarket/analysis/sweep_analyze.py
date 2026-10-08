@@ -40,7 +40,10 @@ def pareto(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         dominated = any(
             o["h1_uplift"] >= r["h1_uplift"]
             and o["m_s1_cost_per_success"] <= r["m_s1_cost_per_success"]
-            and (o["h1_uplift"] > r["h1_uplift"] or o["m_s1_cost_per_success"] < r["m_s1_cost_per_success"])
+            and (
+                o["h1_uplift"] > r["h1_uplift"]
+                or o["m_s1_cost_per_success"] < r["m_s1_cost_per_success"]
+            )
             for o in rows
             if o["m_s1_success_rate"] > 0
         )
@@ -87,7 +90,13 @@ def figures(rows: list[dict[str, Any]], outdir: Path) -> list[str]:
     sub = [r for r in rows if r["q_min"] == 0.7 and r["q_target"] == 0.9]
     costs = sorted({r["w_cost"] for r in sub})
     quals = sorted({r["w_quality"] for r in sub})
-    z = [[next(r["h1_uplift"] for r in sub if r["w_cost"] == c and r["w_quality"] == q) for c in costs] for q in quals]
+    z = [
+        [
+            next(r["h1_uplift"] for r in sub if r["w_cost"] == c and r["w_quality"] == q)
+            for c in costs
+        ]
+        for q in quals
+    ]
     fig, ax = plt.subplots()
     im = ax.imshow(z, aspect="auto", origin="lower")
     ax.set_xticks(range(len(costs)), costs)
@@ -102,11 +111,18 @@ def figures(rows: list[dict[str, Any]], outdir: Path) -> list[str]:
     plt.close(fig)
 
     fig, ax = plt.subplots()
-    ok = [r for r in rows if r["m_s1_success_rate"] > 0 and r["m_s1_cost_per_success"] != float("inf")]
-    ax.scatter([r["m_s1_cost_per_success"] for r in ok], [r["h1_uplift"] for r in ok], s=8, alpha=0.5)
+    ok = [
+        r for r in rows if r["m_s1_success_rate"] > 0 and r["m_s1_cost_per_success"] != float("inf")
+    ]
+    ax.scatter(
+        [r["m_s1_cost_per_success"] for r in ok], [r["h1_uplift"] for r in ok], s=8, alpha=0.5
+    )
     front = pareto(rows)
     ax.scatter(
-        [r["m_s1_cost_per_success"] for r in front], [r["h1_uplift"] for r in front], s=40, marker="x"
+        [r["m_s1_cost_per_success"] for r in front],
+        [r["h1_uplift"] for r in front],
+        s=40,
+        marker="x",
     )
     ax.set_xlabel("M S1 cost per success (lower is better)")
     ax.set_ylabel("H1 uplift (higher is better)")

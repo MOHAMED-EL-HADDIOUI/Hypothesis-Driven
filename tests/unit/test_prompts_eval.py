@@ -39,10 +39,22 @@ def test_eval_harness_structural_metrics():
 
 def test_reconciliation_marks_estimates():
     audit = [
-        {"task_id": "t1", "kind": "model", "estimated": 0.01, "actual": 0.012,
-         "usage_known": True, "billable": True},
-        {"task_id": "t2", "kind": "model", "estimated": 0.01, "actual": 1.0,
-         "usage_known": False, "billable": True},
+        {
+            "task_id": "t1",
+            "kind": "model",
+            "estimated": 0.01,
+            "actual": 0.012,
+            "usage_known": True,
+            "billable": True,
+        },
+        {
+            "task_id": "t2",
+            "kind": "model",
+            "estimated": 0.01,
+            "actual": 1.0,
+            "usage_known": False,
+            "billable": True,
+        },
     ]
     rep = reconcile_audit(audit, "v-test")
     assert rep["total_actual"] == 1.012

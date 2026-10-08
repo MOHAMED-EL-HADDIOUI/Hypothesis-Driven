@@ -71,36 +71,56 @@ async def rebuild(db: Database, run_id: str) -> MarketLifecycle:
         typ = stored.event_type
         tag = stored.event_id  # unique per stored row: idempotent replay keys
         if typ == "grant_issued":
-            lc.ledger = lc.ledger.grant(str(p["account"]), to_decimal(p["amount"]), t,
-                                        idem_key=f"replay-grant-{tag}")
+            lc.ledger = lc.ledger.grant(
+                str(p["account"]), to_decimal(p["amount"]), t, idem_key=f"replay-grant-{tag}"
+            )
         elif typ == "task_posted":
-            task = Task(id=str(p["task_id"]), skill=str(p.get("skill", "")),
-                        budget=to_decimal(p.get("budget", "0")), q_min=float(p.get("q_min", 0.7)),
-                        poster_id=str(p.get("poster_id", "")))
+            task = Task(
+                id=str(p["task_id"]),
+                skill=str(p.get("skill", "")),
+                budget=to_decimal(p.get("budget", "0")),
+                q_min=float(p.get("q_min", 0.7)),
+                poster_id=str(p.get("poster_id", "")),
+            )
             task.state = TaskState.POSTED
             lc.tasks[task.id] = task
             lc.bids[task.id] = []
         elif typ == "escrow_locked":
             if "bump" in p:
                 lc.ledger = lc.ledger.transfer(
-                    str(p["poster_id"]), f"escrow:{p['task_id']}", to_decimal(p["amount"]),
-                    "escrow_lock", t, ref_task=str(p["task_id"]),
-                    idem_key=f"escrow_bump_{p['task_id']}_{p['bump']}")
+                    str(p["poster_id"]),
+                    f"escrow:{p['task_id']}",
+                    to_decimal(p["amount"]),
+                    "escrow_lock",
+                    t,
+                    ref_task=str(p["task_id"]),
+                    idem_key=f"escrow_bump_{p['task_id']}_{p['bump']}",
+                )
                 lc.tasks[str(p["task_id"])].budget += to_decimal(p["amount"])
             else:
                 lc.ledger = lc.ledger.create_escrow(
-                    str(p["task_id"]), str(p["poster_id"]), to_decimal(p["amount"]), t)
+                    str(p["task_id"]), str(p["poster_id"]), to_decimal(p["amount"]), t
+                )
         elif typ == "auction_opened":
             lc.tasks[str(p["task_id"])].state = TaskState.AUCTION_OPEN
         elif typ == "bid_submitted":
-            lc.bids.setdefault(str(p["task_id"]), []).append(Bid(
-                task_id=str(p["task_id"]), agent_id=str(p.get("agent_id", "")),
-                price=to_decimal(p.get("price", "0")), eta_s=float(p.get("eta_s", 60.0))))
+            lc.bids.setdefault(str(p["task_id"]), []).append(
+                Bid(
+                    task_id=str(p["task_id"]),
+                    agent_id=str(p.get("agent_id", "")),
+                    price=to_decimal(p.get("price", "0")),
+                    eta_s=float(p.get("eta_s", 60.0)),
+                )
+            )
         elif typ == "auction_cleared":
             pass  # informational; award event carries the effects
         elif typ == "task_awarded":
-            award = Award(task_id=str(p["task_id"]), agent_id=str(p["agent_id"]),
-                          pay=to_decimal(p["pay"]), stake=to_decimal(p["stake"]))
+            award = Award(
+                task_id=str(p["task_id"]),
+                agent_id=str(p["agent_id"]),
+                pay=to_decimal(p["pay"]),
+                stake=to_decimal(p["stake"]),
+            )
             lc.ledger = lc.ledger.stake(award.task_id, award.agent_id, award.stake, t)
             lc.awards[award.task_id] = award
             lc.tasks[award.task_id].state = TaskState.EXECUTING
@@ -112,15 +132,21 @@ async def rebuild(db: Database, run_id: str) -> MarketLifecycle:
         elif typ == "evaluation_done":
             task = lc.tasks[str(p["task_id"])]
             task.state = TaskState.EVALUATING
-            lc.reputation.update(str(p.get("agent_id", "")), task.skill,
-                                 float(p.get("score", 0.0)), t)
+            lc.reputation.update(
+                str(p.get("agent_id", "")), task.skill, float(p.get("score", 0.0)), t
+            )
         elif typ == "stake_returned":
             lc.ledger = lc.ledger.return_stake(str(p["task_id"]), str(p["agent_id"]), t)
         elif typ == "payment_settled":
             task = lc.tasks[str(p["task_id"])]
             lc.ledger = lc.ledger.release_escrow(
-                str(p["task_id"]), str(p["agent_id"]), to_decimal(p["pay"]), to_decimal(p.get("refund", "0")),
-                t, poster_id=task.poster_id)
+                str(p["task_id"]),
+                str(p["agent_id"]),
+                to_decimal(p["pay"]),
+                to_decimal(p.get("refund", "0")),
+                t,
+                poster_id=task.poster_id,
+            )
             task.state = TaskState.SETTLED
         elif typ == "stake_slashed":
             lc.ledger = lc.ledger.slash_stake(str(p["task_id"]), t)
@@ -145,12 +171,22 @@ async def rebuild(db: Database, run_id: str) -> MarketLifecycle:
             lc.agent_status[str(p["agent_id"])] = "frozen"
         elif typ == "demurrage_applied":
             lc.ledger = lc.ledger.transfer(
-                str(p["agent_id"]), "treasury", to_decimal(p["amount"]), "demurrage", t,
-                idem_key=f"replay-demurrage-{tag}")
+                str(p["agent_id"]),
+                "treasury",
+                to_decimal(p["amount"]),
+                "demurrage",
+                t,
+                idem_key=f"replay-demurrage-{tag}",
+            )
         elif typ == "cap_applied":
             lc.ledger = lc.ledger.transfer(
-                str(p["agent_id"]), "treasury", to_decimal(p["amount"]), "cap", t,
-                idem_key=f"replay-cap-{tag}")
+                str(p["agent_id"]),
+                "treasury",
+                to_decimal(p["amount"]),
+                "cap",
+                t,
+                idem_key=f"replay-cap-{tag}",
+            )
         # informational only: price_updated, reputation_updated, risk_flag_raised,
         # llm_call, task_started, refund_issued, payment_made, repost internals
     # Hand the rebuilt state a replayable log (dashboard + audit consumers).
@@ -165,7 +201,8 @@ def verify_consistency(a: MarketLifecycle, b: MarketLifecycle) -> list[str]:
     """Compare two lifecycles; empty list means identical derived state."""
     diffs: list[str] = []
     if {t: t2.state.value for t, t2 in a.tasks.items()} != {
-            t: t2.state.value for t, t2 in b.tasks.items()}:
+        t: t2.state.value for t, t2 in b.tasks.items()
+    }:
         diffs.append("task states differ")
     ab = {k: str(v.balance) for k, v in a.ledger.accounts.items()}
     bb = {k: str(v.balance) for k, v in b.ledger.accounts.items()}

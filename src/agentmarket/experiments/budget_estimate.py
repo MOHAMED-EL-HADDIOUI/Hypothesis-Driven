@@ -31,7 +31,9 @@ JUDGE_EXP, JUDGE_WORST = (2000, 300), (6000, 900)
 
 
 def _call_cost(entry: dict[str, Any], n_in: int, n_out: int) -> float:
-    return n_in / 1e6 * float(entry["usd_per_input_k"]) + n_out / 1e6 * float(entry["usd_per_output_k"])
+    return n_in / 1e6 * float(entry["usd_per_input_k"]) + n_out / 1e6 * float(
+        entry["usd_per_output_k"]
+    )
 
 
 def _task_cost(tier_entry: dict[str, Any], judge_entry: dict[str, Any], worst: bool) -> float:
@@ -40,8 +42,11 @@ def _task_cost(tier_entry: dict[str, Any], judge_entry: dict[str, Any], worst: b
     bids = N_BIDDERS * _call_cost(tier_entry, BID_IN, BID_OUT)
     retry_mult = 1.5 if worst else 1.1  # 25%x2 / 10%x1 retries
     fail_mult = 1.05  # 10% partial-billable failures
-    return (bids + _call_cost(tier_entry, w_in, w_out) * retry_mult
-            + _call_cost(judge_entry, j_in, j_out)) * fail_mult
+    return (
+        bids
+        + _call_cost(tier_entry, w_in, w_out) * retry_mult
+        + _call_cost(judge_entry, j_in, j_out)
+    ) * fail_mult
 
 
 def estimate_campaign(matrix: str = "B") -> dict[str, Any]:
@@ -55,7 +60,8 @@ def estimate_campaign(matrix: str = "B") -> dict[str, Any]:
     worst_task = max(worst_per_tier.values())
     n_bench, n_h5, n_pilot = 200, 80, 10
     out = {
-        "matrix": matrix, "name": mx["name"],
+        "matrix": matrix,
+        "name": mx["name"],
         "expected_per_task_usd": round(exp_task, 4),
         "worst_per_task_usd": round(worst_task, 4),
         "expected_per_tier_usd": {k: round(v, 4) for k, v in exp_per_tier.items()},
@@ -82,8 +88,10 @@ def main(argv: list[str] | None = None) -> int:
     dest = Path(args.outdir)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / f"budget-estimate-{args.matrix}.json").write_text(json.dumps(est, indent=1))
-    print(f"matrix {args.matrix}: expected ${est['campaign_expected_usd']:.2f} / "
-          f"worst ${est['campaign_worst_usd']:.2f} -> {dest}")
+    print(
+        f"matrix {args.matrix}: expected ${est['campaign_expected_usd']:.2f} / "
+        f"worst ${est['campaign_worst_usd']:.2f} -> {dest}"
+    )
     return 0
 
 

@@ -121,15 +121,22 @@ def keys() -> None:
 
 
 @keys.command("create")
-@click.option("--role", "roles", multiple=True, required=True,
-              help="role (repeatable: operator/researcher/agent/readonly/admin)")
+@click.option(
+    "--role",
+    "roles",
+    multiple=True,
+    required=True,
+    help="role (repeatable: operator/researcher/agent/readonly/admin)",
+)
 @click.option("--agent-id", default=None, help="bound agent id (required for agent role)")
 @click.option("--ttl-days", type=int, default=None, help="expiry in days (default: never)")
 @click.option("--db", "db_url", default=None, help="database URL (default: local sqlite file)")
-def keys_create(roles: tuple[str, ...], agent_id: str | None, ttl_days: int | None,
-                db_url: str | None) -> None:
+def keys_create(
+    roles: tuple[str, ...], agent_id: str | None, ttl_days: int | None, db_url: str | None
+) -> None:
     """Create an API key (prints the raw key once; only the hash is kept)."""
     if db_url:
+
         async def _go() -> tuple[str, str]:
             db = Database(db_url)
             await db.init()
@@ -139,13 +146,22 @@ def keys_create(roles: tuple[str, ...], agent_id: str | None, ttl_days: int | No
         key_id, raw = asyncio.run(_go())
     else:
         key_id, raw = _key_store.create(list(roles), agent_id=agent_id, ttl_days=ttl_days)
-    click.echo(json.dumps({"key_id": key_id, "api_key": raw,
-                           "warning": "store this key now; it cannot be recovered"}))
+    click.echo(
+        json.dumps(
+            {
+                "key_id": key_id,
+                "api_key": raw,
+                "warning": "store this key now; it cannot be recovered",
+            }
+        )
+    )
 
 
 @main.command()
 @click.option("--run", "run_id", required=True, help="run ID to replay")
-@click.option("--db", "db_url", default=None, help="database URL (default: $DATABASE_URL or local sqlite)")
+@click.option(
+    "--db", "db_url", default=None, help="database URL (default: $DATABASE_URL or local sqlite)"
+)
 def replay(run_id: str, db_url: str | None) -> None:
     """Verify, rebuild, and summarize a durable event stream."""
 
@@ -158,13 +174,19 @@ def replay(run_id: str, db_url: str | None) -> None:
             rebuilt = await rebuild(db, run_id)
             states = {tid: t.state.value for tid, t in rebuilt.tasks.items()}
             total = sum(a.balance for a in rebuilt.ledger.accounts.values())
-            click.echo(json.dumps({
-                "run_id": run_id,
-                "events": count,
-                "tasks": states,
-                "conservation_holds": bool(total == rebuilt.ledger.total_supply),
-                "self_consistent": verify_consistency(rebuilt, rebuilt) == [],
-            }, indent=2, default=str))
+            click.echo(
+                json.dumps(
+                    {
+                        "run_id": run_id,
+                        "events": count,
+                        "tasks": states,
+                        "conservation_holds": bool(total == rebuilt.ledger.total_supply),
+                        "self_consistent": verify_consistency(rebuilt, rebuilt) == [],
+                    },
+                    indent=2,
+                    default=str,
+                )
+            )
         finally:
             await db.close()
 

@@ -12,9 +12,17 @@ from agentmarket.experiments.catalog import MATRICES, MODELS
 
 def test_catalog_marks_unknowns():
     assert len(MODELS) >= 6
-    required = ("provider", "model", "usd_per_input_k", "usd_per_output_k",
-                "context_limit", "structured_outputs", "usage_reporting",
-                "source", "retrieved")
+    required = (
+        "provider",
+        "model",
+        "usd_per_input_k",
+        "usd_per_output_k",
+        "context_limit",
+        "structured_outputs",
+        "usage_reporting",
+        "source",
+        "retrieved",
+    )
     for m in MODELS:
         assert all(k in m for k in required)
 
@@ -38,8 +46,20 @@ def test_estimator_zero_network_and_deterministic():
 
 
 def test_estimator_cli(tmp_path):
-    r = subprocess.run([sys.executable, "-m", "agentmarket.experiments.budget_estimate",
-                        "--matrix", "B", "--outdir", str(tmp_path)],
-                       capture_output=True, text=True, timeout=120, check=False)
+    r = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "agentmarket.experiments.budget_estimate",
+            "--matrix",
+            "B",
+            "--outdir",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
     assert r.returncode == 0, r.stderr
     assert (tmp_path / "budget-estimate-B.json").is_file()

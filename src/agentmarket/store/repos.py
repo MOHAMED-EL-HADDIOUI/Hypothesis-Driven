@@ -29,7 +29,8 @@ class EventRepository:
     async def list_run(self, run_id: str) -> list[StoredEvent]:
         """Ordered stream for one run."""
         rows = await self._s.execute(
-            select(StoredEvent).where(StoredEvent.run_id == run_id).order_by(StoredEvent.seq))
+            select(StoredEvent).where(StoredEvent.run_id == run_id).order_by(StoredEvent.seq)
+        )
         return list(rows.scalars().all())
 
 

@@ -22,8 +22,18 @@ def test_phase2_check_reports_approved_gates():
 
 
 def test_live_original_path_runs_fixture(tmp_path):
-    rc = main(["--mode", "fixture", "--benchmark", "original-v1", "--tasks", "4",
-               "--outdir", str(tmp_path)])
+    rc = main(
+        [
+            "--mode",
+            "fixture",
+            "--benchmark",
+            "original-v1",
+            "--tasks",
+            "4",
+            "--outdir",
+            str(tmp_path),
+        ]
+    )
     assert rc == 0
     m = json.loads((tmp_path / "manifest.json").read_text())
     assert m["benchmark_version"] == "original-v1"
@@ -40,7 +50,16 @@ def test_h5_config_activates_adversaries():
 def test_real_manifest_approved_with_log():
     m = load_approval()
     assert m["status"] == "APPROVED"
-    assert all((m[f] or {}).get("approved", False) for f in (
-        "provider", "models", "tier_mapping", "budget", "protocol",
-        "publication", "license"))
+    assert all(
+        (m[f] or {}).get("approved", False)
+        for f in (
+            "provider",
+            "models",
+            "tier_mapping",
+            "budget",
+            "protocol",
+            "publication",
+            "license",
+        )
+    )
     assert m["signoff_log"] and str(m["signoff_log"][0]["date"]) == "2026-10-07"

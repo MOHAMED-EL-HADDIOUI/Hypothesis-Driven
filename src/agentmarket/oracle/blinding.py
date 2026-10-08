@@ -45,8 +45,9 @@ def _has_key(obj: Any, keys: tuple[str, ...]) -> str | None:
     return None
 
 
-def blind(task: dict[str, Any], result: dict[str, Any],
-          meta: dict[str, Any], rubric_version: str = "v1") -> JudgeInput:
+def blind(
+    task: dict[str, Any], result: dict[str, Any], meta: dict[str, Any], rubric_version: str = "v1"
+) -> JudgeInput:
     """Build a blinded input; raises if forbidden metadata leaks into views."""
     task_view = {"skill": task.get("skill"), "payload": task.get("payload")}
     result_view = {"output": result.get("output", result)}
@@ -57,6 +58,10 @@ def blind(task: dict[str, Any], result: dict[str, Any],
     for k in ("agent_id", "model"):  # string identifiers: value-level scan
         if k in meta and str(meta[k]) and str(meta[k]) in blob:
             raise ValueError(f"forbidden identifier leaked into judge views: {k}")
-    return JudgeInput(task_id=str(task.get("id", meta.get("task_id", "?"))),
-                      skill=str(task.get("skill", "?")), task_view=task_view,
-                      result_view=result_view, rubric_version=rubric_version)
+    return JudgeInput(
+        task_id=str(task.get("id", meta.get("task_id", "?"))),
+        skill=str(task.get("skill", "?")),
+        task_view=task_view,
+        result_view=result_view,
+        rubric_version=rubric_version,
+    )

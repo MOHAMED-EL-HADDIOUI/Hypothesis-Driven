@@ -21,20 +21,31 @@ PROMPT_VERSIONS = {
 }
 
 _TEMPLATES = {
-    "sql": ("[{v}] Answer with SQL only. Table info: {table}. Question: {question} "
-            "Return rows as JSON list."),
-    "extraction": ("[{v}] Extract the requested fields from the document below. "
-                   "Return strict JSON. Document: {document}"),
-    "summarization": ("[{v}] Summarize the passage below in at most three key "
-                      "points. Passage: {passage}"),
-    "code": ("[{v}] Implement the function below. Return code only. Spec: {spec} "
-             "Tests: {tests}"),
-    "judge": ("[{v}] Score the result 0..1 against the rubric. Skill: {skill}. "
-              "Reference: {reference}. Candidate: {candidate}"),
+    "sql": (
+        "[{v}] Answer with SQL only. Table info: {table}. Question: {question} "
+        "Return rows as JSON list."
+    ),
+    "extraction": (
+        "[{v}] Extract the requested fields from the document below. "
+        "Return strict JSON. Document: {document}"
+    ),
+    "summarization": (
+        "[{v}] Summarize the passage below in at most three key points. Passage: {passage}"
+    ),
+    "code": ("[{v}] Implement the function below. Return code only. Spec: {spec} Tests: {tests}"),
+    "judge": (
+        "[{v}] Score the result 0..1 against the rubric. Skill: {skill}. "
+        "Reference: {reference}. Candidate: {candidate}"
+    ),
 }
 
-_OWNERS = {"sql": "research", "extraction": "research", "summarization": "research",
-           "code": "research", "judge": "research"}
+_OWNERS = {
+    "sql": "research",
+    "extraction": "research",
+    "summarization": "research",
+    "code": "research",
+    "judge": "research",
+}
 _PURPOSES = {
     "sql": "Text-to-SQL generation with schema-grounded exact-match evaluation.",
     "extraction": "Closed-schema field extraction with key-level scoring.",
@@ -43,8 +54,9 @@ _PURPOSES = {
     "judge": "Blind candidate scoring against a reference (see blinding.py).",
 }
 _CHANGELOG: dict[str, list[str]] = {
-    skill: [f"{PROMPT_VERSIONS[skill]}: initial frozen version (2026-10-07). "
-            "No changes since freeze."]
+    skill: [
+        f"{PROMPT_VERSIONS[skill]}: initial frozen version (2026-10-07). No changes since freeze."
+    ]
     for skill in PROMPT_VERSIONS
 }
 
@@ -73,19 +85,29 @@ class PromptSpec:
 
 
 def _template_fields(skill: str) -> list[str]:
-    return sorted({name for _, name, _, _ in string.Formatter().parse(_TEMPLATES[skill])
-                   if name is not None and name != "v"})
+    return sorted(
+        {
+            name
+            for _, name, _, _ in string.Formatter().parse(_TEMPLATES[skill])
+            if name is not None and name != "v"
+        }
+    )
 
 
 def spec(skill: str) -> PromptSpec:
     """Registry spec (hash, schemas, owner, changelog)."""
     version = get_version(skill)
     digest = hashlib.sha256(_TEMPLATES[skill].encode()).hexdigest()[:16]
-    return PromptSpec(skill=skill, version=version, template_hash=digest,
-                      purpose=_PURPOSES[skill],
-                      input_schema=_template_fields(skill),
-                      output_schema="skill-dependent free text (validated downstream)",
-                      owner=_OWNERS[skill], changelog=list(_CHANGELOG[skill]))
+    return PromptSpec(
+        skill=skill,
+        version=version,
+        template_hash=digest,
+        purpose=_PURPOSES[skill],
+        input_schema=_template_fields(skill),
+        output_schema="skill-dependent free text (validated downstream)",
+        owner=_OWNERS[skill],
+        changelog=list(_CHANGELOG[skill]),
+    )
 
 
 def get_version(skill: str) -> str:

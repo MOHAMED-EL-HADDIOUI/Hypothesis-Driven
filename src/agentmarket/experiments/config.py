@@ -48,7 +48,8 @@ class LiveConfig:
         )
         if mode == "live":
             missing = [
-                name for name, val in (
+                name
+                for name, val in (
                     ("provider.name", cfg.provider_name),
                     ("models", cfg.models or None),
                     ("pricing.version", cfg.pricing_version),
@@ -56,7 +57,8 @@ class LiveConfig:
                     ("budget.max_usd_total", cfg.max_usd_total),
                     ("experiment.benchmark", cfg.benchmark),
                     ("experiment.protocol_version", cfg.protocol_version),
-                ) if val is None
+                )
+                if val is None
             ]
             if any(not m.get("model") for m in cfg.models.values()):
                 missing.append("models.*.model")

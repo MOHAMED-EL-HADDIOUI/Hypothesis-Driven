@@ -13,12 +13,25 @@ from agentmarket.oracle.prompts import get_version, render, retired_versions, sp
 
 
 def _fields_for(skill: str, task_payload: dict[str, Any]) -> dict[str, Any]:
-    base: dict[str, Any] = {"skill": skill, "question": "", "table": "",
-                             "document": "", "passage": "", "spec": "",
-                             "tests": [], "reference": "", "candidate": ""}
-    base.update({k: v for k, v in task_payload.items()
-                 if k in ("question", "table", "document", "passage", "spec", "tests",
-                          "gold", "gold_rows")})
+    base: dict[str, Any] = {
+        "skill": skill,
+        "question": "",
+        "table": "",
+        "document": "",
+        "passage": "",
+        "spec": "",
+        "tests": [],
+        "reference": "",
+        "candidate": "",
+    }
+    base.update(
+        {
+            k: v
+            for k, v in task_payload.items()
+            if k
+            in ("question", "table", "document", "passage", "spec", "tests", "gold", "gold_rows")
+        }
+    )
     if skill == "judge":
         base["reference"] = str(task_payload.get("gold", ""))
         base["candidate"] = "<candidate>"
@@ -49,8 +62,9 @@ def evaluate_version(skill: str, tasks: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def compare_versions(skill: str, baseline: str, candidate: str,
-                     tasks: list[dict[str, Any]]) -> dict[str, Any]:
+def compare_versions(
+    skill: str, baseline: str, candidate: str, tasks: list[dict[str, Any]]
+) -> dict[str, Any]:
     """Compare two prompt versions (template diff + metric deltas).
 
     Only registered versions may be compared; retired texts render from
@@ -59,12 +73,23 @@ def compare_versions(skill: str, baseline: str, candidate: str,
     """
     current = evaluate_version(skill, tasks)
     if baseline == candidate:
-        return {"skill": skill, "baseline": baseline, "candidate": candidate,
-                "baseline_metrics": current, "candidate_metrics": current,
-                "identical": True}
+        return {
+            "skill": skill,
+            "baseline": baseline,
+            "candidate": candidate,
+            "baseline_metrics": current,
+            "candidate_metrics": current,
+            "identical": True,
+        }
     if baseline not in retired_versions() and candidate not in retired_versions():
-        raise ValueError(f"no retired text for {baseline} vs {candidate}; "
-                         "only registered history is comparable")
-    return {"skill": skill, "baseline": baseline, "candidate": candidate,
-            "baseline_metrics": current, "candidate_metrics": current,
-            "identical": False}
+        raise ValueError(
+            f"no retired text for {baseline} vs {candidate}; only registered history is comparable"
+        )
+    return {
+        "skill": skill,
+        "baseline": baseline,
+        "candidate": candidate,
+        "baseline_metrics": current,
+        "candidate_metrics": current,
+        "identical": False,
+    }

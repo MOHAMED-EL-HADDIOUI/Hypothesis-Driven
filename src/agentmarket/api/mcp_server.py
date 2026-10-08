@@ -48,8 +48,9 @@ def submit_bid(
     return {"ok": True}
 
 
-def submit_result(task_id: str, result: dict[str, Any],
-                  principal: Principal | None = None) -> dict[str, bool]:
+def submit_result(
+    task_id: str, result: dict[str, Any], principal: Principal | None = None
+) -> dict[str, bool]:
     """Submit result for a task (only the awarded agent or operator)."""
     if principal is None:
         raise AuthenticationError("MCP result requires an authenticated principal")

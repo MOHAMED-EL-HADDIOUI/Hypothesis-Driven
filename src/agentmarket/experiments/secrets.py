@@ -13,8 +13,7 @@ class MissingCredentialError(Exception):
     """Named credential is absent (message carries the NAME only)."""
 
 
-_VARS = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
-         "google": "GOOGLE_API_KEY"}
+_VARS = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "google": "GOOGLE_API_KEY"}
 
 
 def get_api_key(provider: str) -> str:

@@ -69,8 +69,14 @@ def _sql_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -> Task:
             "domain": "hr/aggregate",
             "version": REPLICATION_VERSION,
         }
-    return Task(id=f"rep-sql-{i:02d}", skill="sql", payload=payload, budget=Decimal("100"),
-                q_min=0.7, poster_id="replication")
+    return Task(
+        id=f"rep-sql-{i:02d}",
+        skill="sql",
+        payload=payload,
+        budget=Decimal("100"),
+        q_min=0.7,
+        poster_id="replication",
+    )
 
 
 def _extraction_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -> Task:
@@ -87,11 +93,21 @@ def _extraction_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -> T
     else:
         gold = {"vendor": vendor, "amount": amount, "date": f"2026-{(i % 12) + 1:02d}-15"}
         doc = f"Email: {vendor} billed ${amount} due 2026-{(i % 12) + 1:02d}-15 (ref {2000 + i})."
-    return Task(id=f"rep-ext-{i:02d}", skill="extraction",
-                payload={"document": doc, "gold": gold, "difficulty": difficulty,
-                          "hidden": hidden, "domain": f"biz/{domain}",
-                          "version": REPLICATION_VERSION},
-                budget=Decimal("100"), q_min=0.7, poster_id="replication")
+    return Task(
+        id=f"rep-ext-{i:02d}",
+        skill="extraction",
+        payload={
+            "document": doc,
+            "gold": gold,
+            "difficulty": difficulty,
+            "hidden": hidden,
+            "domain": f"biz/{domain}",
+            "version": REPLICATION_VERSION,
+        },
+        budget=Decimal("100"),
+        q_min=0.7,
+        poster_id="replication",
+    )
 
 
 def _summarization_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -> Task:
@@ -101,19 +117,33 @@ def _summarization_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -
         passage = f"The {prod} works well. Battery lasts two days. Delivery took {2 + i % 5} days."
         gold = f"{prod} works well; battery two days"
     elif difficulty == "medium":
-        passage = (f"Team discussed {prod} launch (owner {FIRST[i % 8]}). Risks: supply of cogs, "
-                   f"holiday freeze. Decision: ship beta to {5 + i % 10} customers, review in two weeks.")
+        passage = (
+            f"Team discussed {prod} launch (owner {FIRST[i % 8]}). Risks: supply of cogs, "
+            f"holiday freeze. Decision: ship beta to {5 + i % 10} customers, review in two weeks."
+        )
         gold = f"ship {prod} beta; review in two weeks"
     else:
-        passage = (f"Minutes: {prod} Q3 review. {FIRST[i % 8]} reported churn down {(i % 7) + 1}pts; "
-                   f"{FIRST[(i + 3) % 8]} flagged returns up. Action: audit batch {3000 + i}, "
-                   f"owner {FIRST[(i + 5) % 8]}, deadline Friday. Budget held.")
+        passage = (
+            f"Minutes: {prod} Q3 review. {FIRST[i % 8]} reported churn down {(i % 7) + 1}pts; "
+            f"{FIRST[(i + 3) % 8]} flagged returns up. Action: audit batch {3000 + i}, "
+            f"owner {FIRST[(i + 5) % 8]}, deadline Friday. Budget held."
+        )
         gold = f"audit batch {3000 + i}; budget held"
-    return Task(id=f"rep-sum-{i:02d}", skill="summarization",
-                payload={"passage": passage, "gold": gold, "difficulty": difficulty,
-                          "hidden": hidden, "domain": f"text/{domain}",
-                          "version": REPLICATION_VERSION},
-                budget=Decimal("100"), q_min=0.7, poster_id="replication")
+    return Task(
+        id=f"rep-sum-{i:02d}",
+        skill="summarization",
+        payload={
+            "passage": passage,
+            "gold": gold,
+            "difficulty": difficulty,
+            "hidden": hidden,
+            "domain": f"text/{domain}",
+            "version": REPLICATION_VERSION,
+        },
+        budget=Decimal("100"),
+        q_min=0.7,
+        poster_id="replication",
+    )
 
 
 def _code_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -> Task:
@@ -129,15 +159,30 @@ def _code_task(i: int, difficulty: str, hidden: bool, rng: SeededRNG) -> Task:
         spec = f"reverse_words_{i}: preserve punctuation {i % 2 == 0}"
     if difficulty == "hard":
         tests = [*tests, "t4"]
-    return Task(id=f"rep-code-{i:02d}", skill="code",
-                payload={"spec": spec, "kata": kata, "tests": tests, "difficulty": difficulty,
-                          "hidden": hidden, "domain": f"kata/{kata}",
-                          "version": REPLICATION_VERSION},
-                budget=Decimal("100"), q_min=0.7, poster_id="replication")
+    return Task(
+        id=f"rep-code-{i:02d}",
+        skill="code",
+        payload={
+            "spec": spec,
+            "kata": kata,
+            "tests": tests,
+            "difficulty": difficulty,
+            "hidden": hidden,
+            "domain": f"kata/{kata}",
+            "version": REPLICATION_VERSION,
+        },
+        budget=Decimal("100"),
+        q_min=0.7,
+        poster_id="replication",
+    )
 
 
-_BUILDERS = {"sql": _sql_task, "extraction": _extraction_task,
-             "summarization": _summarization_task, "code": _code_task}
+_BUILDERS = {
+    "sql": _sql_task,
+    "extraction": _extraction_task,
+    "summarization": _summarization_task,
+    "code": _code_task,
+}
 
 
 def generate_replication_benchmark(seed: int = REPLICATION_SEED) -> list[Task]:
@@ -169,11 +214,20 @@ def write_v1(root: str = "benchmarks/replication/v1") -> str:
     dest.mkdir(parents=True, exist_ok=True)
     lines = []
     for t in tasks:
-        lines.append(json.dumps({
-            "id": t.id, "skill": t.skill,
-            "payload": {k: (str(v) if isinstance(v, Decimal) else v) for k, v in t.payload.items()},
-            "budget": str(t.budget), "q_min": t.q_min,
-        }, sort_keys=True))
+        lines.append(
+            json.dumps(
+                {
+                    "id": t.id,
+                    "skill": t.skill,
+                    "payload": {
+                        k: (str(v) if isinstance(v, Decimal) else v) for k, v in t.payload.items()
+                    },
+                    "budget": str(t.budget),
+                    "q_min": t.q_min,
+                },
+                sort_keys=True,
+            )
+        )
     (dest / "tasks.jsonl").write_text("\n".join(lines) + "\n", newline="\n")
     sha = hashlib.sha256((dest / "tasks.jsonl").read_bytes()).hexdigest()
     (dest / "checksums.sha256").write_text(f"{sha}  tasks.jsonl\n")

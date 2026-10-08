@@ -45,15 +45,24 @@ def resolve_tier(tier: str, cfg: dict[str, Any], approved_tiers: dict[str, bool]
     if not version:
         raise ResolutionError("pricing version missing")
     try:
-        price = resolve(provider, model, version, {k: v for k, v in pricing.items() if k != "version"})
+        price = resolve(
+            provider, model, version, {k: v for k, v in pricing.items() if k != "version"}
+        )
     except UnknownPricingError as e:
         raise ResolutionError(str(e)) from e
-    return ResolvedTier(tier=tier, provider=provider, model=model,
-                        adapter=adapter, price=price, pricing_version=version)
+    return ResolvedTier(
+        tier=tier,
+        provider=provider,
+        model=model,
+        adapter=adapter,
+        price=price,
+        pricing_version=version,
+    )
 
 
-def check_judge_separation(workers: dict[str, tuple[str, str]],
-                           judge: tuple[str, str], allow_same: bool = False) -> None:
+def check_judge_separation(
+    workers: dict[str, tuple[str, str]], judge: tuple[str, str], allow_same: bool = False
+) -> None:
     """Forbid worker-model-as-judge unless explicitly configured."""
     if not allow_same and judge in set(workers.values()):
         raise ValueError(f"judge {judge} collides with a worker model identity")

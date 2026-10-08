@@ -17,9 +17,14 @@ def _to_record(row: ApiKeyRow) -> ApiKeyRecord:
     expires = row.expires_at
     if expires is not None and not isinstance(expires, str):
         expires = expires.isoformat()
-    return ApiKeyRecord(key_id=row.id, key_hash=row.key_hash, roles=list(roles),
-                        agent_id=row.agent_id, revoked=bool(row.revoked),
-                        expires_at=expires)
+    return ApiKeyRecord(
+        key_id=row.id,
+        key_hash=row.key_hash,
+        roles=list(roles),
+        agent_id=row.agent_id,
+        revoked=bool(row.revoked),
+        expires_at=expires,
+    )
 
 
 class DbKeyStore(KeyStore):
@@ -29,8 +34,9 @@ class DbKeyStore(KeyStore):
         self._db = db
         self._keys: dict[str, ApiKeyRecord] = {}  # unused: all state lives in the database
 
-    async def acreate(self, roles: list[str], agent_id: str | None = None,
-                      ttl_days: int | None = None) -> tuple[str, str]:
+    async def acreate(
+        self, roles: list[str], agent_id: str | None = None, ttl_days: int | None = None
+    ) -> tuple[str, str]:
         """Mint a key; returns (key_id, raw). Only the hash is stored."""
         unknown = [r for r in roles if r not in ROLES]
         if unknown:
@@ -42,9 +48,16 @@ class DbKeyStore(KeyStore):
         if ttl_days is not None:
             expires_at = datetime.now(UTC) + timedelta(days=ttl_days)
         async with self._db.session() as session:
-            session.add(ApiKeyRow(id=key_id, key_hash=hash_key(raw),
-                                  roles=list(roles), agent_id=agent_id,
-                                  revoked=False, expires_at=expires_at))
+            session.add(
+                ApiKeyRow(
+                    id=key_id,
+                    key_hash=hash_key(raw),
+                    roles=list(roles),
+                    agent_id=agent_id,
+                    revoked=False,
+                    expires_at=expires_at,
+                )
+            )
         return key_id, raw
 
     async def averify(self, raw: str | None) -> Principal | None:
@@ -53,7 +66,8 @@ class DbKeyStore(KeyStore):
             return None
         async with self._db.session() as session:
             rows = await session.execute(
-                select(ApiKeyRow).where(ApiKeyRow.key_hash == hash_key(raw.strip())))
+                select(ApiKeyRow).where(ApiKeyRow.key_hash == hash_key(raw.strip()))
+            )
             row = rows.scalars().first()
             rec = _to_record(row) if row is not None else None
         if rec is None or rec.revoked or rec.expired():

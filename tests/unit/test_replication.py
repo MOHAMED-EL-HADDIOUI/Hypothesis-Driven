@@ -19,7 +19,9 @@ def test_counts_and_dimensions():
     for skill, ts in by_skill.items():
         assert len(ts) == 50, skill
         diffs = [t.payload["difficulty"] for t in ts]
-        assert diffs.count("easy") == 20 and diffs.count("medium") == 20 and diffs.count("hard") == 10
+        assert (
+            diffs.count("easy") == 20 and diffs.count("medium") == 20 and diffs.count("hard") == 10
+        )
         assert sum(1 for t in ts if t.payload["hidden"]) == 10
 
 

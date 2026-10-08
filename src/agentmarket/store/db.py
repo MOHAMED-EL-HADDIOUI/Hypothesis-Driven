@@ -20,8 +20,9 @@ class Database:
         if url.startswith("sqlite"):
             kwargs["connect_args"] = {"check_same_thread": False}
         self._engine = create_async_engine(url, **kwargs)
-        self._sessions = async_sessionmaker(self._engine, class_=AsyncSession,
-                                            expire_on_commit=False)
+        self._sessions = async_sessionmaker(
+            self._engine, class_=AsyncSession, expire_on_commit=False
+        )
 
     async def init(self) -> None:
         """Create tables (dev/test). Production uses alembic migrations."""

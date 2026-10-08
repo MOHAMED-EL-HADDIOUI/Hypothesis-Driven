@@ -68,15 +68,18 @@ def redact_api_keys(obj: Any) -> Any:
     if isinstance(obj, list):
         return [redact_api_keys(v) for v in obj]
     if isinstance(obj, str):
-        return re.sub(r"sk-[A-Za-z0-9-_]+", "***",
-                      re.sub(r"Bearer\s+\S+", "Bearer ***", obj))
+        return re.sub(r"sk-[A-Za-z0-9-_]+", "***", re.sub(r"Bearer\s+\S+", "Bearer ***", obj))
     return obj
 
 
 def _looks_secret(key: str) -> bool:
     k = key.lower().replace("-", "_")
-    return k in ("api_key", "apikey", "x_api_key") or "token" in k or "secret" in k \
+    return (
+        k in ("api_key", "apikey", "x_api_key")
+        or "token" in k
+        or "secret" in k
         or k == "authorization"
+    )
 
 
 class _BaseAdapter:
@@ -84,8 +87,14 @@ class _BaseAdapter:
 
     provider_name = "unknown"
 
-    def __init__(self, model: str, tier: str, api_key: str | None = None,
-                 transport: Transport | None = None, timeout_s: float = 120.0) -> None:
+    def __init__(
+        self,
+        model: str,
+        tier: str,
+        api_key: str | None = None,
+        transport: Transport | None = None,
+        timeout_s: float = 120.0,
+    ) -> None:
         self.model = model
         self.tier = tier
         self._api_key = api_key or ""
@@ -105,14 +114,22 @@ class _BaseAdapter:
         raise NotImplementedError
 
     async def _acall_once(self, prompt: str, request_id: str) -> LLMResponse:
-        base: dict[str, Any] = {"request_id": request_id, "provider": self.provider_name,
-                                "model": self.model, "tier": self.tier, "input_text": prompt}
+        base: dict[str, Any] = {
+            "request_id": request_id,
+            "provider": self.provider_name,
+            "model": self.model,
+            "tier": self.tier,
+            "input_text": prompt,
+        }
         if self._transport is None:
-            raise NoTransportError(f"{self.provider_name}: no transport configured; refusing network")
+            raise NoTransportError(
+                f"{self.provider_name}: no transport configured; refusing network"
+            )
         start = time.perf_counter()
         try:
-            outcome = self._transport(self._url(), self._headers(),
-                                      self._body(prompt), self.timeout_s)
+            outcome = self._transport(
+                self._url(), self._headers(), self._body(prompt), self.timeout_s
+            )
             if inspect.isawaitable(outcome):
                 outcome = await outcome
             status, payload = outcome
@@ -124,8 +141,9 @@ class _BaseAdapter:
             raise _TransportError("transient", redact_api_keys(str(e))) from e
         latency_ms = (time.perf_counter() - start) * 1000.0
         if status != 200:
-            return LLMResponse.failure(classify_status(status, payload),
-                                        latency_ms=latency_ms, **base)
+            return LLMResponse.failure(
+                classify_status(status, payload), latency_ms=latency_ms, **base
+            )
         try:
             text, n_in, n_out, finish = self._parse_ok(payload)
         except (KeyError, IndexError, TypeError, ValueError):
@@ -134,8 +152,14 @@ class _BaseAdapter:
             return LLMResponse.failure("unknown_usage", latency_ms=latency_ms, **base)
         if not isinstance(n_in, int) or not isinstance(n_out, int):
             return LLMResponse.failure("unknown_usage", latency_ms=latency_ms, **base)
-        return LLMResponse.ok(output_text=text, input_tokens=n_in, output_tokens=n_out,
-                               latency_ms=latency_ms, finish_reason=finish, **base)
+        return LLMResponse.ok(
+            output_text=text,
+            input_tokens=n_in,
+            output_tokens=n_out,
+            latency_ms=latency_ms,
+            finish_reason=finish,
+            **base,
+        )
 
     async def complete(self, prompt: str, request_id: str, **kwargs: Any) -> LLMResponse:
         """Single attempt (retry orchestration lives in the caller)."""
@@ -145,10 +169,21 @@ class _BaseAdapter:
             try:
                 resp = await self._acall_once(prompt, request_id)
             except _TransportError as e:
-                resp = LLMResponse.failure(e.kind, **{"request_id": request_id,
-                    "provider": self.provider_name, "model": self.model,
-                    "tier": self.tier, "input_text": prompt})
-            if resp.error_type is None or not is_retryable(resp.error_type) or attempt >= max_retries:
+                resp = LLMResponse.failure(
+                    e.kind,
+                    **{
+                        "request_id": request_id,
+                        "provider": self.provider_name,
+                        "model": self.model,
+                        "tier": self.tier,
+                        "input_text": prompt,
+                    },
+                )
+            if (
+                resp.error_type is None
+                or not is_retryable(resp.error_type)
+                or attempt >= max_retries
+            ):
                 return replace(resp, retry_count=attempt)
             attempt += 1
             last = resp
@@ -182,16 +217,23 @@ class OpenAIAdapter(_BaseAdapter, ProviderAdapter):
         return f"{self.base_url}/chat/completions"
 
     def _body(self, prompt: str) -> dict[str, Any]:
-        return {"model": self.model, "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0}
+        return {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0,
+        }
 
     def _parse_ok(self, payload: dict[str, Any]) -> tuple[str, int, int, str]:
         choice = payload["choices"][0]
         usage = payload.get("usage", {})
         if "prompt_tokens" not in usage or "completion_tokens" not in usage:
             raise LookupError("usage missing")
-        return (str(choice["message"]["content"]), int(usage["prompt_tokens"]),
-                int(usage["completion_tokens"]), str(choice.get("finish_reason", "stop")))
+        return (
+            str(choice["message"]["content"]),
+            int(usage["prompt_tokens"]),
+            int(usage["completion_tokens"]),
+            str(choice.get("finish_reason", "stop")),
+        )
 
 
 class AnthropicAdapter(_BaseAdapter, ProviderAdapter):
@@ -203,29 +245,43 @@ class AnthropicAdapter(_BaseAdapter, ProviderAdapter):
     def _headers(self) -> dict[str, str]:
         if not self._api_key:
             raise CredentialError("anthropic: missing API key (set ANTHROPIC_API_KEY)")
-        return {"x-api-key": self._api_key, "anthropic-version": "2023-06-01",
-                "Content-Type": "application/json"}
+        return {
+            "x-api-key": self._api_key,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+        }
 
     def _url(self) -> str:
         return f"{self.base_url}/v1/messages"
 
     def _body(self, prompt: str) -> dict[str, Any]:
-        return {"model": self.model, "max_tokens": 1024,
-                "messages": [{"role": "user", "content": prompt}], "temperature": 0}
+        return {
+            "model": self.model,
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0,
+        }
 
     def _parse_ok(self, payload: dict[str, Any]) -> tuple[str, int, int, str]:
         text = str(payload["content"][0]["text"])
         usage = payload.get("usage", {})
         if "input_tokens" not in usage or "output_tokens" not in usage:
             raise LookupError("usage missing")
-        return (text, int(usage["input_tokens"]),
-                int(usage["output_tokens"]), str(payload.get("stop_reason", "end_turn")))
+        return (
+            text,
+            int(usage["input_tokens"]),
+            int(usage["output_tokens"]),
+            str(payload.get("stop_reason", "end_turn")),
+        )
 
 
 def api_key_from_env(provider: str) -> str:
     """Credential resolution: environment ONLY (never YAML/source/logs)."""
-    var = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
-           "google": "GOOGLE_API_KEY"}.get(provider)
+    var = {
+        "openai": "OPENAI_API_KEY",
+        "anthropic": "ANTHROPIC_API_KEY",
+        "google": "GOOGLE_API_KEY",
+    }.get(provider)
     if var is None:
         raise CredentialError(f"unknown provider {provider}")
     value = os.environ.get(var, "")
@@ -242,8 +298,9 @@ def urllib_transport() -> Transport:
     possible, otherwise classified by status code.
     """
 
-    def send(url: str, headers: dict[str, str], body: dict[str, Any],
-             timeout: float) -> tuple[int, dict[str, Any]]:
+    def send(
+        url: str, headers: dict[str, str], body: dict[str, Any], timeout: float
+    ) -> tuple[int, dict[str, Any]]:
         data = json.dumps(body).encode()
         req = urllib.request.Request(url, data=data, headers=headers, method="POST")
         try:
@@ -268,8 +325,9 @@ def urllib_transport() -> Transport:
     return send
 
 
-def build_adapter(provider: str, model: str, tier: str, api_key: str,
-                  timeout_s: float = 120.0) -> ProviderAdapter:
+def build_adapter(
+    provider: str, model: str, tier: str, api_key: str, timeout_s: float = 120.0
+) -> ProviderAdapter:
     """Construct the real adapter for a provider (live path only).
 
     Google has no REST adapter in this build: requesting one raises instead
@@ -277,9 +335,11 @@ def build_adapter(provider: str, model: str, tier: str, api_key: str,
     """
     transport = urllib_transport()
     if provider == "openai":
-        return OpenAIAdapter(model=model, tier=tier, api_key=api_key,
-                             transport=transport, timeout_s=timeout_s)
+        return OpenAIAdapter(
+            model=model, tier=tier, api_key=api_key, transport=transport, timeout_s=timeout_s
+        )
     if provider == "anthropic":
-        return AnthropicAdapter(model=model, tier=tier, api_key=api_key,
-                                transport=transport, timeout_s=timeout_s)
+        return AnthropicAdapter(
+            model=model, tier=tier, api_key=api_key, transport=transport, timeout_s=timeout_s
+        )
     raise CredentialError(f"no adapter registered for provider {provider}: refusing substitution")

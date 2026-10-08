@@ -19,7 +19,11 @@ def summarize(outdir: str) -> dict[str, Any]:
     """Summarize a pilot run directory."""
     dest = Path(outdir)
     manifest = json.loads((dest / "manifest.json").read_text())
-    records = [json.loads(line) for line in (dest / "records.jsonl").read_text().splitlines() if line.strip()]
+    records = [
+        json.loads(line)
+        for line in (dest / "records.jsonl").read_text().splitlines()
+        if line.strip()
+    ]
     completed = [r for r in records if r.get("terminated") == "settled"]
     failed = [r for r in records if r.get("terminated") not in ("settled", "no_award")]
     lat = [float(r.get("latency_ms", 0.0)) for r in records if "latency_ms" in r]
@@ -42,15 +46,21 @@ def summarize(outdir: str) -> dict[str, Any]:
         "completed_tasks": len(completed),
         "failed_tasks": len(failed),
         "provider_errors": sum(1 for r in records if (r.get("response") or {}).get("error_type")),
-        "latency_ms": {"mean": round(statistics.mean(lat), 2) if lat else 0.0,
-                       "p95": round(sorted(lat)[max(0, int(len(lat) * 0.95) - 1)], 2) if lat else 0.0},
+        "latency_ms": {
+            "mean": round(statistics.mean(lat), 2) if lat else 0.0,
+            "p95": round(sorted(lat)[max(0, int(len(lat) * 0.95) - 1)], 2) if lat else 0.0,
+        },
         "tokens": {"in": tok_in, "out": tok_out},
         "expected_cost_usd": manifest.get("budget_limit_usd"),
         "actual_cost_usd": round(sum(costs), 4),
         "judge_cost_usd": 0.0,
         "total_cost_usd": round(sum(costs), 4),
         "budget_remaining_usd": None,
-        "mean_quality": round(sum(float(r.get("quality_score", 0.0)) for r in records) / len(records), 3) if records else 0.0,
+        "mean_quality": round(
+            sum(float(r.get("quality_score", 0.0)) for r in records) / len(records), 3
+        )
+        if records
+        else 0.0,
         "allocation_by_state": by_state,
         "event_integrity": "unchecked-manually",
         "manifest_integrity": "present",

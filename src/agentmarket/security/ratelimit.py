@@ -32,7 +32,9 @@ class MemoryRateLimiter:
             bucket = _Bucket(tokens=float(self.calls), updated=stamp)
             self._buckets[key] = bucket
         elapsed = max(0.0, stamp - bucket.updated)
-        bucket.tokens = min(float(self.calls), bucket.tokens + elapsed * (self.calls / self.per_seconds))
+        bucket.tokens = min(
+            float(self.calls), bucket.tokens + elapsed * (self.calls / self.per_seconds)
+        )
         bucket.updated = stamp
         if bucket.tokens < 1.0:
             raise RateLimitError(f"rate limit exceeded for {key}")
@@ -51,8 +53,9 @@ def configure_limits(calls: int | None = None, per_seconds: float | None = None)
     env_calls = os.environ.get("RATE_LIMIT_CALLS")
     env_secs = os.environ.get("RATE_LIMIT_SECONDS")
     default_limiter.calls = int(env_calls) if env_calls else (calls if calls is not None else 60)
-    default_limiter.per_seconds = float(env_secs) if env_secs else (
-        per_seconds if per_seconds is not None else 60.0)
+    default_limiter.per_seconds = (
+        float(env_secs) if env_secs else (per_seconds if per_seconds is not None else 60.0)
+    )
     default_limiter.reset()
 
 

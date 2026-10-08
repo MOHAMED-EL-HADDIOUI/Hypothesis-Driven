@@ -44,7 +44,8 @@ def configure_logging(level: str = "INFO") -> None:
             structlog.processors.JSONRenderer(),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(
-            {"DEBUG": 10, "INFO": 20, "WARNING": 30, "ERROR": 40}.get(level.upper(), 20)),
+            {"DEBUG": 10, "INFO": 20, "WARNING": 30, "ERROR": 40}.get(level.upper(), 20)
+        ),
         cache_logger_on_first_use=True,
     )
     _configured = True
@@ -56,15 +57,28 @@ def get_logger(**context: Any):  # type: ignore[no-untyped-def]
     return structlog.get_logger().bind(**context)
 
 
-_SECRET_KEYS = frozenset({"password", "api_key", "apikey", "token", "secret",
-                          "authorization", "x_api_key", "credentials", "private_key"})
+_SECRET_KEYS = frozenset(
+    {
+        "password",
+        "api_key",
+        "apikey",
+        "token",
+        "secret",
+        "authorization",
+        "x_api_key",
+        "credentials",
+        "private_key",
+    }
+)
 
 
 def redact(obj: Any) -> Any:
     """Deep-scrub secret-bearing fields (applied to every log record)."""
     if isinstance(obj, dict):
-        return {k: ("***" if str(k).lower().replace("-", "_") in _SECRET_KEYS else redact(v))
-                for k, v in obj.items()}
+        return {
+            k: ("***" if str(k).lower().replace("-", "_") in _SECRET_KEYS else redact(v))
+            for k, v in obj.items()
+        }
     if isinstance(obj, list):
         return [redact(v) for v in obj]
     return obj
@@ -138,6 +152,7 @@ def tracing_span(name: str, **attrs: Any) -> Any:
 
 def timed(metric: Any, labels: dict[str, str] | None = None) -> Any:
     """Context manager recording elapsed seconds into a histogram."""
+
     @contextmanager
     def _ctx() -> Iterator[None]:
         start = time.perf_counter()
@@ -146,6 +161,7 @@ def timed(metric: Any, labels: dict[str, str] | None = None) -> Any:
         finally:
             with contextlib.suppress(Exception):
                 (metric.labels(**(labels or {})) if labels else metric).observe(
-                    time.perf_counter() - start)
+                    time.perf_counter() - start
+                )
 
     return _ctx()

@@ -59,35 +59,53 @@ def main(argv: list[str] | None = None) -> int:
     # 2. run the 10-task pilot on mock adapters (failure injection)
     scores = {t.id: (0.9 if i % 2 == 0 else 0.85) for i, t in enumerate(pilot_tasks)}
     budget = BudgetGuard(run_id="rehearsal", per_request=25.0, per_run=25.0, total=25.0)
-    out = run_pipeline(pilot_tasks, FakeAdapter(mode="ok"), "rehearsal", 7, budget,
-                       fixture_scores=scores)
+    out = run_pipeline(
+        pilot_tasks, FakeAdapter(mode="ok"), "rehearsal", 7, budget, fixture_scores=scores
+    )
     (dest / "records.jsonl").write_text(
-        "\n".join(json.dumps(r, default=str) for r in out["records"]) + "\n")
+        "\n".join(json.dumps(r, default=str) for r in out["records"]) + "\n"
+    )
     (dest / "judge_inputs.json").write_text(json.dumps(out["judge_inputs"], indent=1, default=str))
     manifest = build_manifest(
-        run_id="rehearsal-shadow", protocol_version="PROTOCOL_FREEZE.md#candidate",
+        run_id="rehearsal-shadow",
+        protocol_version="PROTOCOL_FREEZE.md#candidate",
         config_hash=config_hash_of({"mode": "rehearsal", "benchmark": args.benchmark}),
-        benchmark_version=args.benchmark, benchmark_checksum="shadow",
-        task_ids=[t.id for t in pilot_tasks], seed=7, provider="fixture",
-        models={"rehearsal": "fixture-mini"}, pricing_version="fixture-v1",
-        judge_version="tier1", budget_limit_usd=25.0, actual_spend_usd=out["spend"],
-        termination_reason="complete", software_version="0.1.0")
+        benchmark_version=args.benchmark,
+        benchmark_checksum="shadow",
+        task_ids=[t.id for t in pilot_tasks],
+        seed=7,
+        provider="fixture",
+        models={"rehearsal": "fixture-mini"},
+        pricing_version="fixture-v1",
+        judge_version="tier1",
+        budget_limit_usd=25.0,
+        actual_spend_usd=out["spend"],
+        termination_reason="complete",
+        software_version="0.1.0",
+    )
     manifest["prompt_versions"] = dict(PROMPT_VERSIONS)
     manifest["rehearsal_label"] = LABEL
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=1))
 
     # 3. acceptance -> main scope unlocks (in-memory only)
     acceptance = evaluate_pilot(str(dest))
-    assert authorize_scope(shadow, args.benchmark, [t.id for t in tasks],
-                           acceptance={"pass": True}) == "main"
+    assert (
+        authorize_scope(shadow, args.benchmark, [t.id for t in tasks], acceptance={"pass": True})
+        == "main"
+    )
 
     real_after = load_approval()
     assert real_after == real_before, "real approval manifest must be byte-unchanged"
     report = {
         "label": LABEL,
         "benchmark": args.benchmark,
-        "shadow_states": ["PENDING", "APPROVED-shadow", "PILOT_ALLOWED", "PILOT_ACCEPTED",
-                          "MAIN_EXPERIMENT_ALLOWED-shadow"],
+        "shadow_states": [
+            "PENDING",
+            "APPROVED-shadow",
+            "PILOT_ALLOWED",
+            "PILOT_ACCEPTED",
+            "MAIN_EXPERIMENT_ALLOWED-shadow",
+        ],
         "pilot_acceptance": acceptance,
         "spend_usd": out["spend"],
         "real_approval_untouched": real_after == real_before,
@@ -98,7 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         f"Pilot acceptance: {acceptance['verdict']}\n"
         f"Main scope in shadow: granted after acceptance (in-memory only).\n"
         f"Real approval manifest: unchanged ({before_status}, verified before and after).\n"
-        "This run proves the post-approval flow works. It is NOT research evidence.\n")
+        "This run proves the post-approval flow works. It is NOT research evidence.\n"
+    )
     (dest / "rehearsal.json").write_text(json.dumps(report, indent=1, default=str))
     print(f"rehearsal complete: {acceptance['verdict']} -> {dest}")
     return 0

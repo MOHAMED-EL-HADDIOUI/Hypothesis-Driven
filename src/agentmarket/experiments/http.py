@@ -49,12 +49,12 @@ class ClientManager:
 def async_transport(manager: ClientManager) -> Any:
     """Adapter-compatible async transport over the shared client."""
 
-    async def _send(url: str, headers: dict[str, str], body: dict[str, Any],
-                    timeout: float) -> tuple[int, dict[str, Any]]:
+    async def _send(
+        url: str, headers: dict[str, str], body: dict[str, Any], timeout: float
+    ) -> tuple[int, dict[str, Any]]:
         client = await manager.client()
         try:
-            resp = await client.post(url, headers=headers, json=body,
-                                     timeout=timeout)
+            resp = await client.post(url, headers=headers, json=body, timeout=timeout)
         except (httpx.TimeoutException, TimeoutError) as e:
             raise TimeoutError(str(e)) from e
         except (httpx.ConnectError, httpx.NetworkError, OSError) as e:

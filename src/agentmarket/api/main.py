@@ -73,8 +73,7 @@ def main() -> None:
     """Run the API with uvicorn (development entry point)."""
     host = os.environ.get("AGENTMARKET_HOST", "0.0.0.0")
     port = int(os.environ.get("AGENTMARKET_PORT", "8000"))
-    uvicorn.run("agentmarket.api.main:build_app", host=host, port=port,
-                reload=False, factory=True)
+    uvicorn.run("agentmarket.api.main:build_app", host=host, port=port, reload=False, factory=True)
 
 
 if __name__ == "__main__":

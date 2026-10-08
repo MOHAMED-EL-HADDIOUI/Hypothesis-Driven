@@ -29,10 +29,15 @@ def test_invalid_model_blocks():
 
 
 def test_resolution_chain_exact():
-    cfg = {"tiers": {"tiny": {"provider": "openai", "model": "gpt-4o-mini"}},
-           "pricing": {"version": "v-test",
-                       "openai": {"gpt-4o-mini": {"v-test": {"usd_per_input_k": 0.15,
-                                                             "usd_per_output_k": 0.6}}}}}
+    cfg = {
+        "tiers": {"tiny": {"provider": "openai", "model": "gpt-4o-mini"}},
+        "pricing": {
+            "version": "v-test",
+            "openai": {
+                "gpt-4o-mini": {"v-test": {"usd_per_input_k": 0.15, "usd_per_output_k": 0.6}}
+            },
+        },
+    }
     approved = {"tiny": True}
     r = resolve_tier("tiny", cfg, approved)
     assert (r.provider, r.model) == ("openai", "gpt-4o-mini")
@@ -44,8 +49,12 @@ def test_resolution_chain_exact():
 
 
 def test_judge_separation_matrix_b():
-    workers = {"tiny": ("openai", "gpt-4o-mini"), "small": ("anthropic", "claude-haiku-4.5"),
-               "mid": ("anthropic", "claude-sonnet-5"), "large": ("openai", "gpt-4o")}
+    workers = {
+        "tiny": ("openai", "gpt-4o-mini"),
+        "small": ("anthropic", "claude-haiku-4.5"),
+        "mid": ("anthropic", "claude-sonnet-5"),
+        "large": ("openai", "gpt-4o"),
+    }
     check_judge_separation(workers, ("anthropic", "claude-sonnet-4.5"))  # no worker uses it
     with pytest.raises(ValueError):
         check_judge_separation(workers, ("openai", "gpt-4o"))  # == large worker

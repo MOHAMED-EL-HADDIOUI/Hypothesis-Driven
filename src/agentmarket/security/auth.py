@@ -66,8 +66,9 @@ class KeyStore:
     def __init__(self) -> None:
         self._keys: dict[str, ApiKeyRecord] = {}
 
-    def create(self, roles: list[str], agent_id: str | None = None,
-               ttl_days: int | None = None) -> tuple[str, str]:
+    def create(
+        self, roles: list[str], agent_id: str | None = None, ttl_days: int | None = None
+    ) -> tuple[str, str]:
         """Mint a key; returns (key_id, raw). Only the hash is stored."""
         unknown = [r for r in roles if r not in ROLES]
         if unknown:
@@ -79,8 +80,12 @@ class KeyStore:
         if ttl_days is not None:
             expires = (datetime.now(UTC) + timedelta(days=ttl_days)).isoformat()
         self._keys[hash_key(raw)] = ApiKeyRecord(
-            key_id=key_id, key_hash=hash_key(raw), roles=list(roles),
-            agent_id=agent_id, expires_at=expires)
+            key_id=key_id,
+            key_hash=hash_key(raw),
+            roles=list(roles),
+            agent_id=agent_id,
+            expires_at=expires,
+        )
         return key_id, raw
 
     def verify(self, raw: str | None) -> Principal | None:
@@ -102,9 +107,15 @@ class KeyStore:
 
     def to_dict(self) -> dict[str, Any]:
         """Redacted export (hashes truncated, never raw keys)."""
-        return {r.key_id: {"roles": r.roles, "agent_id": r.agent_id,
-                           "revoked": r.revoked, "hash": r.key_hash[:12] + "…"}
-                for r in self._keys.values()}
+        return {
+            r.key_id: {
+                "roles": r.roles,
+                "agent_id": r.agent_id,
+                "revoked": r.revoked,
+                "hash": r.key_hash[:12] + "…",
+            }
+            for r in self._keys.values()
+        }
 
 
 def require_self_or_roles(principal: Principal, agent_id: str, *roles: str) -> None:

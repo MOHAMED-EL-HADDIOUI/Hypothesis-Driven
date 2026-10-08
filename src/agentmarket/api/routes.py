@@ -104,20 +104,26 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         with obs.timed(obs.request_latency, {"route": route}):
             response = await call_next(request)
         response.headers["x-request-id"] = correlation
-        obs.get_logger(event="http", route=route, status=response.status_code,
-                       correlation_id=correlation).info("request")
+        obs.get_logger(
+            event="http", route=route, status=response.status_code, correlation_id=correlation
+        ).info("request")
         return response
 
     @app.post("/v1/agents")
-    def register(a: AgentIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin"))) -> dict[str, object]:
+    def register(
+        a: AgentIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin"))
+    ) -> dict[str, object]:
         lc = _lc()
         if a.id not in lc.agent_status:
             lc.register_agent(a.id, a.skills, a.tier)
         return {"ok": True, "id": a.id}
 
     @app.post("/v1/tasks")
-    def post_task(t: TaskIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin")),
-                  _r: None = Depends(rate_limited("tasks"))) -> dict[str, object]:
+    def post_task(
+        t: TaskIn,
+        _p: Principal = Depends(require_roles("operator", "researcher", "admin")),
+        _r: None = Depends(rate_limited("tasks")),
+    ) -> dict[str, object]:
         lc = _lc()
         budget = Decimal(t.budget)
         _ensure_poster(t.poster_id, budget, ref_task=t.id)
@@ -155,8 +161,12 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         }
 
     @app.post("/v1/tasks/{tid}/bids")
-    def submit_bid(tid: str, b: BidIn, p: Principal = Depends(get_principal),
-                   _r: None = Depends(rate_limited("bids"))) -> dict[str, object]:
+    def submit_bid(
+        tid: str,
+        b: BidIn,
+        p: Principal = Depends(get_principal),
+        _r: None = Depends(rate_limited("bids")),
+    ) -> dict[str, object]:
         lc = _lc()
         require_self_or_roles(p, b.agent_id, "operator", "admin")
         if b.agent_id not in lc.agent_status:
@@ -170,8 +180,9 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         return {"ok": True}
 
     @app.post("/v1/tasks/{tid}/clear")
-    def clear(tid: str, seed: int = 0,
-              _p: Principal = Depends(require_roles("operator", "admin"))) -> dict[str, Any]:
+    def clear(
+        tid: str, seed: int = 0, _p: Principal = Depends(require_roles("operator", "admin"))
+    ) -> dict[str, Any]:
         lc = _lc()
         award = asyncio.run(lc.clear_auction(tid, seed=seed))
         if award is None:
@@ -181,8 +192,12 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         }
 
     @app.post("/v1/tasks/{tid}/result")
-    def submit_result(tid: str, r: ResultIn, p: Principal = Depends(get_principal),
-                      _rl: None = Depends(rate_limited("results"))) -> dict[str, object]:
+    def submit_result(
+        tid: str,
+        r: ResultIn,
+        p: Principal = Depends(get_principal),
+        _rl: None = Depends(rate_limited("results")),
+    ) -> dict[str, object]:
         lc = _lc()
         award = lc.awards.get(tid)
         if award is not None:
@@ -191,8 +206,9 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         return {"ok": True}
 
     @app.post("/v1/tasks/{tid}/settle")
-    def settle(tid: str, s: SettleIn,
-               _p: Principal = Depends(require_roles("operator", "admin"))) -> dict[str, object]:
+    def settle(
+        tid: str, s: SettleIn, _p: Principal = Depends(require_roles("operator", "admin"))
+    ) -> dict[str, object]:
         lc = _lc()
         asyncio.run(lc.evaluate_and_settle(tid, s.score))
         return {"ok": True, "state": lc.tasks[tid].state.value}
@@ -238,6 +254,7 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         if database is None:
             return {"ready": True, "mode": "memory"}
         try:
+
             async def _probe() -> None:
                 assert database is not None
                 async with database.session():

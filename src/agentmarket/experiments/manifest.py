@@ -11,19 +11,31 @@ from typing import Any
 
 def _git_commit() -> str:
     try:
-        out = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
-                             text=True, timeout=10, check=False)
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10, check=False
+        )
         return out.stdout.strip() or "unknown"
     except Exception:
         return "unknown"
 
 
 def build_manifest(
-    run_id: str, protocol_version: str, config_hash: str, benchmark_version: str,
-    benchmark_checksum: str, task_ids: list[str], seed: int, provider: str,
-    models: dict[str, Any], pricing_version: str, judge_version: str,
-    budget_limit_usd: float, actual_spend_usd: float, termination_reason: str,
-    software_version: str, timestamp: str | None = None,
+    run_id: str,
+    protocol_version: str,
+    config_hash: str,
+    benchmark_version: str,
+    benchmark_checksum: str,
+    task_ids: list[str],
+    seed: int,
+    provider: str,
+    models: dict[str, Any],
+    pricing_version: str,
+    judge_version: str,
+    budget_limit_usd: float,
+    actual_spend_usd: float,
+    termination_reason: str,
+    software_version: str,
+    timestamp: str | None = None,
 ) -> dict[str, Any]:
     """Assemble the manifest dict (caller writes it next to results)."""
     return {

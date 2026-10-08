@@ -23,8 +23,10 @@ def test_api_state_survives_reset_via_replay(tmp_path):
     client = TestClient(create_app())
     assert client.get("/readyz").json()["mode"] == "durable"
     client.post("/v1/agents", json={"id": "a1", "skills": {"sql": 0.9}})
-    client.post("/v1/tasks", json={"id": "t1", "skill": "sql", "budget": "100",
-                                   "poster_id": "p1", "q_min": 0.5})
+    client.post(
+        "/v1/tasks",
+        json={"id": "t1", "skill": "sql", "budget": "100", "poster_id": "p1", "q_min": 0.5},
+    )
     client.post("/v1/tasks/t1/bids", json={"agent_id": "a1", "price": "40", "eta_s": 60})
     assert client.post("/v1/tasks/t1/clear", params={"seed": 1}).json()["award"] is not None
     client.post("/v1/tasks/t1/result", json={"result": {"rows": [[1]]}})

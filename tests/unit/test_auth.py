@@ -41,28 +41,39 @@ def test_invalid_key_rejected():
 
 def test_insufficient_role_forbidden():
     client, keys = _secured()
-    assert client.post("/v1/tasks", json={"id": "t", "skill": "sql"},
-                       headers=_h(keys["ro"])).status_code == 403
+    assert (
+        client.post(
+            "/v1/tasks", json={"id": "t", "skill": "sql"}, headers=_h(keys["ro"])
+        ).status_code
+        == 403
+    )
 
 
 def test_agent_cannot_spoof_another_agent():
     client, keys = _secured()
-    client.post("/v1/agents", json={"id": "a1", "skills": {"sql": 0.9}},
-                headers=_h(keys["op"]))
-    r = client.post("/v1/tasks/t1/bids", json={"agent_id": "a2", "price": "10", "eta_s": 5},
-                    headers=_h(keys["a1"]))
+    client.post("/v1/agents", json={"id": "a1", "skills": {"sql": 0.9}}, headers=_h(keys["op"]))
+    r = client.post(
+        "/v1/tasks/t1/bids",
+        json={"agent_id": "a2", "price": "10", "eta_s": 5},
+        headers=_h(keys["a1"]),
+    )
     assert r.status_code == 403
     assert r.json()["error"] == "forbidden"
 
 
 def test_agent_can_bid_as_self():
     client, keys = _secured()
-    client.post("/v1/agents", json={"id": "a1", "skills": {"sql": 0.9}},
-                headers=_h(keys["op"]))
-    client.post("/v1/tasks", json={"id": "t1", "skill": "sql", "budget": "100",
-                                   "poster_id": "p", "q_min": 0.5}, headers=_h(keys["op"]))
-    r = client.post("/v1/tasks/t1/bids", json={"agent_id": "a1", "price": "10", "eta_s": 5},
-                    headers=_h(keys["a1"]))
+    client.post("/v1/agents", json={"id": "a1", "skills": {"sql": 0.9}}, headers=_h(keys["op"]))
+    client.post(
+        "/v1/tasks",
+        json={"id": "t1", "skill": "sql", "budget": "100", "poster_id": "p", "q_min": 0.5},
+        headers=_h(keys["op"]),
+    )
+    r = client.post(
+        "/v1/tasks/t1/bids",
+        json={"agent_id": "a1", "price": "10", "eta_s": 5},
+        headers=_h(keys["a1"]),
+    )
     assert r.status_code == 200
 
 
@@ -85,8 +96,7 @@ def test_mcp_identity_enforced():
     state.reset()
     lc = state.lifecycle
     lc.register_agent("winner", {"sql": 0.9})
-    lc.awards["t9"] = Award(task_id="t9", agent_id="winner", pay=Decimal("10"),
-                            stake=Decimal("1"))
+    lc.awards["t9"] = Award(task_id="t9", agent_id="winner", pay=Decimal("10"), stake=Decimal("1"))
     intruder = Principal(key_id="k", roles=frozenset({"agent"}), agent_id="intruder")
     with pytest.raises(AuthorizationError):
         mcp_server.submit_result("t9", {"x": 1}, principal=intruder)

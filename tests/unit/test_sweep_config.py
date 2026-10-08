@@ -50,7 +50,5 @@ def test_high_cost_weight_picks_cheapest():
 
 
 def test_q_min_flows_into_records():
-    out = run_simulation(
-        {"scenario": "S1", "methods": ["B1"], "tasks": 5, "q_min": 0.55}, seed=1
-    )
+    out = run_simulation({"scenario": "S1", "methods": ["B1"], "tasks": 5, "q_min": 0.55}, seed=1)
     assert out["events"]

@@ -34,8 +34,14 @@ def _collect():
 
 def test_required_views_exist():
     _, _, c = _collect()
-    for panel in ("panel-overview", "panel-tape", "panel-prices",
-                  "panel-agents", "panel-exp", "panel-replay"):
+    for panel in (
+        "panel-overview",
+        "panel-tape",
+        "panel-prices",
+        "panel-agents",
+        "panel-exp",
+        "panel-replay",
+    ):
         assert panel in c.ids, panel
     assert c.roles.count("tab") == 6
     assert "log" in c.roles  # live region for the tape

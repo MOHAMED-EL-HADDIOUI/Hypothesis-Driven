@@ -10,7 +10,11 @@ def _alembic(db_url: str, *args: str) -> None:
     env["ALEMBIC_DATABASE_URL"] = db_url
     proc = subprocess.run(
         [sys.executable, "-m", "alembic", *args],
-        capture_output=True, text=True, timeout=180, env=env, check=False,
+        capture_output=True,
+        text=True,
+        timeout=180,
+        env=env,
+        check=False,
     )
     assert proc.returncode == 0, f"alembic {' '.join(args)} failed:\n{proc.stdout}\n{proc.stderr}"
 

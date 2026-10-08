@@ -31,10 +31,15 @@ def is_main_allowed(approval_ok: bool, acceptance: dict[str, Any] | None) -> boo
     return bool(approval_ok and isinstance(acceptance, dict) and acceptance.get("pass") is True)
 
 
-def authorize_scope(approval: dict[str, Any], benchmark: str, task_ids: list[str],
-                    acceptance: dict[str, Any] | None = None,
-                    adversaries: bool = False,
-                    checksum_ok: bool = True, protocol_ok: bool = True) -> str:
+def authorize_scope(
+    approval: dict[str, Any],
+    benchmark: str,
+    task_ids: list[str],
+    acceptance: dict[str, Any] | None = None,
+    adversaries: bool = False,
+    checksum_ok: bool = True,
+    protocol_ok: bool = True,
+) -> str:
     """Return the authorized scope or raise ScopeDeniedError."""
     if not is_fully_approved(approval):
         raise ScopeDeniedError("approval manifest not fully approved")
@@ -43,8 +48,13 @@ def authorize_scope(approval: dict[str, Any], benchmark: str, task_ids: list[str
     if not protocol_ok:
         raise ScopeDeniedError("protocol hash mismatch")
     ids = set(task_ids)
-    if (benchmark == "original-v1" and not adversaries and ids
-            and ids <= set(pilot_task_ids("original-v1")) and len(ids) <= 10):
+    if (
+        benchmark == "original-v1"
+        and not adversaries
+        and ids
+        and ids <= set(pilot_task_ids("original-v1"))
+        and len(ids) <= 10
+    ):
         return "pilot"
     if acceptance is not None and not (isinstance(acceptance, dict) and "pass" in acceptance):
         raise ScopeDeniedError("malformed pilot acceptance artifact")

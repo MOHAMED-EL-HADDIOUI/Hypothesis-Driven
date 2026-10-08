@@ -44,7 +44,9 @@ class BudgetGuard:
     def check_estimate(self, estimated_usd: float) -> None:
         """Pre-request gate: refuse when remaining budget is insufficient."""
         if estimated_usd > self.per_request:
-            raise BudgetExceededError(f"estimate {estimated_usd} over per-request {self.per_request}")
+            raise BudgetExceededError(
+                f"estimate {estimated_usd} over per-request {self.per_request}"
+            )
         if self._spent_total + estimated_usd > self.total:
             raise BudgetExceededError("global budget would be exceeded")
         # per-run headroom checked against ledger via a zero charge probe
@@ -53,8 +55,13 @@ class BudgetGuard:
             raise BudgetExceededError("per-run budget would be exceeded")
 
     def record_actual(
-        self, task_id: str, kind: str, estimated: float, actual: float,
-        billable: bool = True, usage_known: bool = True,
+        self,
+        task_id: str,
+        kind: str,
+        estimated: float,
+        actual: float,
+        billable: bool = True,
+        usage_known: bool = True,
     ) -> float:
         """Post-request booking. Unknown usage fails closed (charged at cap)."""
         charged = self.per_request if not usage_known else actual
@@ -62,9 +69,14 @@ class BudgetGuard:
             charged = 0.0
         self._spent_total += charged
         entry = {
-            "ts": datetime.now(UTC).isoformat(), "run_id": self.run_id,
-            "task_id": task_id, "kind": kind, "estimated": estimated,
-            "actual": actual, "charged": charged, "billable": billable,
+            "ts": datetime.now(UTC).isoformat(),
+            "run_id": self.run_id,
+            "task_id": task_id,
+            "kind": kind,
+            "estimated": estimated,
+            "actual": actual,
+            "charged": charged,
+            "billable": billable,
             "usage_known": usage_known,
         }
         self._audit.append(entry)
@@ -76,13 +88,21 @@ class BudgetGuard:
             raise BudgetExceededError("global budget exhausted: terminate safely")
         return self._spent_total
 
-    def spend(self, task_id: str, kind: str, estimated: float, actual: float,
-              billable: bool = True, usage_known: bool = True) -> float:
+    def spend(
+        self,
+        task_id: str,
+        kind: str,
+        estimated: float,
+        actual: float,
+        billable: bool = True,
+        usage_known: bool = True,
+    ) -> float:
         """Atomic check-then-book (TOCTOU-safe for concurrent spenders)."""
         with self._lock:
             self.check_estimate(estimated)
-            return self.record_actual(task_id, kind, estimated, actual,
-                                      billable=billable, usage_known=usage_known)
+            return self.record_actual(
+                task_id, kind, estimated, actual, billable=billable, usage_known=usage_known
+            )
 
     @property
     def total_spent(self) -> float:

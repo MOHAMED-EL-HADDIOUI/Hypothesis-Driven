@@ -12,8 +12,16 @@ def test_preflight_denied_today_and_format():
     rep = preflight({"mode": "live"}, {"status": "PENDING"})
     assert rep["result"] == "LIVE EXECUTION DENIED"
     assert "LIVE PREFLIGHT" in rep["human"]
-    for row in ("Protocol:", "Provider:", "Budget:", "Benchmark:", "Pricing:",
-                "Judge:", "Credentials:", "Confirmation:"):
+    for row in (
+        "Protocol:",
+        "Provider:",
+        "Budget:",
+        "Benchmark:",
+        "Pricing:",
+        "Judge:",
+        "Credentials:",
+        "Confirmation:",
+    ):
         assert row in rep["human"]
     assert "BLOCKED" in rep["human"]
     with pytest.raises(LiveNotReadyError):

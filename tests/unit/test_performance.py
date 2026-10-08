@@ -17,8 +17,10 @@ def test_api_latency_smoke():
     client = TestClient(create_app())
     start = time.perf_counter()
     for i in range(20):
-        r = client.post("/v1/tasks", json={"id": f"p{i}", "skill": "sql", "budget": "10",
-                                           "poster_id": "p", "q_min": 0.5})
+        r = client.post(
+            "/v1/tasks",
+            json={"id": f"p{i}", "skill": "sql", "budget": "10", "poster_id": "p", "q_min": 0.5},
+        )
         assert r.status_code == 200
     elapsed = time.perf_counter() - start
     mean_ms = elapsed / 20 * 1000

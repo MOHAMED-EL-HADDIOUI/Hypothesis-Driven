@@ -56,17 +56,30 @@ def select_pilot_tasks(benchmark: str, n: int = 10, seed: int = 3) -> list[dict[
     return picked[:n]
 
 
-def pilot_manifest(benchmark: str, n: int = 10, seed: int = 3,
-                   outdir: str = "experiments/results") -> dict[str, Any]:
+def pilot_manifest(
+    benchmark: str, n: int = 10, seed: int = 3, outdir: str = "experiments/results"
+) -> dict[str, Any]:
     """Write frozen pilot manifest (IDs + per-task checksums)."""
     tasks = select_pilot_tasks(benchmark, n=n, seed=seed)
     entries = []
     for t in tasks:
         blob = json.dumps(t, sort_keys=True, default=str)
-        entries.append({"id": t["id"], "skill": t["skill"], "difficulty": t["difficulty"],
-                        "sha256": hashlib.sha256(blob.encode()).hexdigest()})
-    manifest = {"frozen": True, "benchmark": benchmark, "n": n, "seed": seed,
-                "task_ids": [t["id"] for t in tasks], "tasks": entries}
+        entries.append(
+            {
+                "id": t["id"],
+                "skill": t["skill"],
+                "difficulty": t["difficulty"],
+                "sha256": hashlib.sha256(blob.encode()).hexdigest(),
+            }
+        )
+    manifest = {
+        "frozen": True,
+        "benchmark": benchmark,
+        "n": n,
+        "seed": seed,
+        "task_ids": [t["id"] for t in tasks],
+        "tasks": entries,
+    }
     dest = Path(outdir)
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "pilot-manifest.json").write_text(json.dumps(manifest, indent=1))

@@ -3,8 +3,6 @@
 import threading
 from decimal import Decimal
 
-import pytest
-
 from agentmarket.core.models import Bid, Task
 from agentmarket.experiments.budget import BudgetExceededError, BudgetGuard
 from agentmarket.market.lifecycle import MarketLifecycle

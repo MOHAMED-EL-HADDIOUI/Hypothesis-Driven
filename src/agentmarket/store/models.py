@@ -127,3 +127,16 @@ class RunRow(Base):
 
     run_id: Mapped[str] = mapped_column(Text, primary_key=True)
     manifest: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+
+
+class ApiKeyRow(Base):
+    """API key registry (only hashes stored, never raw keys)."""
+
+    __tablename__ = "api_keys"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    key_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    roles: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=list)
+    agent_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    revoked: Mapped[bool] = mapped_column(nullable=False, default=False)
+    expires_at: Mapped[str | None] = mapped_column(DateTime(timezone=True), nullable=True)

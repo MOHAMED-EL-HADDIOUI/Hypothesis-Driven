@@ -6,6 +6,8 @@ Subcommands::
     agentmarket serve      # serve the FastAPI + MCP market API
     agentmarket evaluate   # evaluate H1-H5 from an experiment parquet
     agentmarket seed       # register the A1-A9 roster + generate the benchmark
+    agentmarket replay     # verify + rebuild a durable event stream
+    agentmarket keys       # provision API keys (create/list/revoke)
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ import click
 import uvicorn
 
 from agentmarket.analysis.hypotheses import evaluate as evaluate_hypotheses
+from agentmarket.api.main import _key_store
+from agentmarket.security.dbkeys import DbKeyStore
 from agentmarket.seed import seed_market
 from agentmarket.sim.run import run_experiments
 from agentmarket.store.db import Database
@@ -87,6 +91,34 @@ def seed(seed: int, n_per_skill: int) -> None:
     """Register the A1-A9 roster and generate the benchmark."""
     summary = seed_market(seed=seed, n_per_skill=n_per_skill)
     click.echo(json.dumps(summary, indent=2, default=str))
+
+
+@main.group()
+def keys() -> None:
+    """Provision and manage API keys (raw keys are shown ONCE at creation)."""
+
+
+@keys.command("create")
+@click.option("--role", "roles", multiple=True, required=True,
+              help="role (repeatable: operator/researcher/agent/readonly/admin)")
+@click.option("--agent-id", default=None, help="bound agent id (required for agent role)")
+@click.option("--ttl-days", type=int, default=None, help="expiry in days (default: never)")
+@click.option("--db", "db_url", default=None, help="database URL (default: local sqlite file)")
+def keys_create(roles: tuple[str, ...], agent_id: str | None, ttl_days: int | None,
+                db_url: str | None) -> None:
+    """Create an API key (prints the raw key once; only the hash is kept)."""
+    if db_url:
+        async def _go() -> tuple[str, str]:
+            db = Database(db_url)
+            await db.init()
+            store = DbKeyStore(db)
+            return await store.acreate(list(roles), agent_id=agent_id, ttl_days=ttl_days)
+
+        key_id, raw = asyncio.run(_go())
+    else:
+        key_id, raw = _key_store.create(list(roles), agent_id=agent_id, ttl_days=ttl_days)
+    click.echo(json.dumps({"key_id": key_id, "api_key": raw,
+                           "warning": "store this key now; it cannot be recovered"}))
 
 
 @main.command()

@@ -14,6 +14,7 @@ from agentmarket.api import state
 from agentmarket.core.models import Bid
 from agentmarket.security.auth import Principal, require_self_or_roles
 from agentmarket.security.errors import AuthenticationError, AuthorizationError
+from agentmarket.security.ratelimit import default_limiter
 
 
 def list_open_tasks(skill: str | None = None) -> list[dict[str, Any]]:
@@ -35,6 +36,7 @@ def submit_bid(
     if principal is None or principal.agent_id is None:
         raise AuthenticationError("MCP bid requires an authenticated agent principal")
     require_self_or_roles(principal, principal.agent_id, "operator", "admin")
+    default_limiter.check(f"{principal.key_id}:mcp")
     agent_id = principal.agent_id
     lc = state.lifecycle
     if agent_id not in lc.agent_status:

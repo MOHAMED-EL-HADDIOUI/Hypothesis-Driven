@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from decimal import Decimal
 from typing import Any
 
 from fastapi import Depends, FastAPI, WebSocket
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from agentmarket.api import state
 from agentmarket.core.models import Bid, Task
 from agentmarket.security.auth import KeyStore, Principal, require_self_or_roles
-from agentmarket.security.deps import app_error_handler, get_principal, require_roles
-from agentmarket.security.errors import AppError
+from agentmarket.security.deps import app_error_handler, get_principal, rate_limited, require_roles
+from agentmarket.security.errors import AppError, RateLimitError
+from agentmarket.security.ratelimit import default_limiter
 
 
 class AgentIn(BaseModel):
@@ -74,6 +77,17 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
     app.state.key_store = auth_store
     app.add_exception_handler(AppError, app_error_handler)  # type: ignore[arg-type]
 
+    @app.middleware("http")
+    async def _body_limit(request: Any, call_next: Any) -> Any:
+        """Reject oversized bodies before routing (abuse control)."""
+        try:
+            declared = int(request.headers.get("content-length", "0") or 0)
+        except ValueError:
+            declared = 0
+        if declared > int(os.environ.get("MAX_BODY_BYTES", "1048576")):
+            return JSONResponse(status_code=413, content={"error": "payload_too_large"})
+        return await call_next(request)
+
     @app.post("/v1/agents")
     def register(a: AgentIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin"))) -> dict[str, object]:
         lc = _lc()
@@ -82,7 +96,8 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         return {"ok": True, "id": a.id}
 
     @app.post("/v1/tasks")
-    def post_task(t: TaskIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin"))) -> dict[str, object]:
+    def post_task(t: TaskIn, _p: Principal = Depends(require_roles("operator", "researcher", "admin")),
+                  _r: None = Depends(rate_limited("tasks"))) -> dict[str, object]:
         lc = _lc()
         budget = Decimal(t.budget)
         _ensure_poster(t.poster_id, budget, ref_task=t.id)
@@ -120,7 +135,8 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         }
 
     @app.post("/v1/tasks/{tid}/bids")
-    def submit_bid(tid: str, b: BidIn, p: Principal = Depends(get_principal)) -> dict[str, object]:
+    def submit_bid(tid: str, b: BidIn, p: Principal = Depends(get_principal),
+                   _r: None = Depends(rate_limited("bids"))) -> dict[str, object]:
         lc = _lc()
         require_self_or_roles(p, b.agent_id, "operator", "admin")
         if b.agent_id not in lc.agent_status:
@@ -145,7 +161,8 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
         }
 
     @app.post("/v1/tasks/{tid}/result")
-    def submit_result(tid: str, r: ResultIn, p: Principal = Depends(get_principal)) -> dict[str, object]:
+    def submit_result(tid: str, r: ResultIn, p: Principal = Depends(get_principal),
+                      _rl: None = Depends(rate_limited("results"))) -> dict[str, object]:
         lc = _lc()
         award = lc.awards.get(tid)
         if award is not None:
@@ -217,6 +234,11 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
                 await ws.close(code=4401)
                 return
             principal = found
+        try:
+            default_limiter.check(f"{principal.key_id}:ws")
+        except RateLimitError:
+            await ws.close(code=4429)
+            return
         await ws.accept()
         for e in _lc().log.replay():
             if _visible_to(e.type.value, e.payload, principal):

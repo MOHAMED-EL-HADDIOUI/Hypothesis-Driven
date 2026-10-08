@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from agentmarket.security.auth import KeyStore, Principal
 from agentmarket.security.errors import AppError, AuthenticationError, AuthorizationError
+from agentmarket.security.ratelimit import default_limiter
 
 
 def get_store(request: Request) -> KeyStore | None:
@@ -45,3 +46,16 @@ def require_roles(*roles: str):  # type: ignore[no-untyped-def]
 async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
     """Client-safe error envelope (never stack traces or secrets)."""
     return JSONResponse(status_code=exc.status_code, content={"error": exc.code, "detail": str(exc)})
+
+
+def rate_limited(route: str):  # type: ignore[no-untyped-def]
+    """Dependency factory enforcing per-principal rate budget."""
+
+    async def _check(request: Request) -> None:
+        store = get_store(request)
+        if store is None:
+            return  # dev/test open mode: no limiter identity available
+        principal = await get_principal(request)
+        default_limiter.check(f"{principal.key_id}:{route}")
+
+    return _check

@@ -10,8 +10,6 @@ from agentmarket.api.routes import create_app
 from agentmarket.security.dbkeys import DbKeyStore
 from agentmarket.store.db import Database
 
-pytestmark = pytest.mark.asyncio
-
 
 async def _db_store(tmp_path):
     db = Database(f"sqlite+aiosqlite:///{tmp_path}/keys.db")

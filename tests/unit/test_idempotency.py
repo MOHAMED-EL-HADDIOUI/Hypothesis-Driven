@@ -9,8 +9,6 @@ from agentmarket.core.models import Bid, Task
 from agentmarket.experiments.budget import BudgetExceededError, BudgetGuard
 from agentmarket.market.lifecycle import MarketLifecycle
 
-pytestmark = pytest.mark.asyncio
-
 
 async def _settled_lifecycle():
     lc = MarketLifecycle(total_supply=Decimal("1000000"))

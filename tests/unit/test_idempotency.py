@@ -1,18 +1,18 @@
 """Tests for settlement idempotency and concurrent budget safety."""
 
 import threading
+from decimal import Decimal
 
 import pytest
+
+from agentmarket.core.models import Bid, Task
+from agentmarket.experiments.budget import BudgetExceededError, BudgetGuard
+from agentmarket.market.lifecycle import MarketLifecycle
 
 pytestmark = pytest.mark.asyncio
 
 
 async def _settled_lifecycle():
-    from decimal import Decimal
-
-    from agentmarket.core.models import Bid, Task
-    from agentmarket.market.lifecycle import MarketLifecycle
-
     lc = MarketLifecycle(total_supply=Decimal("1000000"))
     lc.fund_poster("p", Decimal("1000"))
     lc.register_agent("a", {"sql": 0.9})
@@ -35,10 +35,6 @@ async def test_double_settlement_is_idempotent():
 
 
 async def test_double_bid_overwrites_without_economic_effect():
-    from decimal import Decimal
-
-    from agentmarket.core.models import Bid
-
     lc = await _settled_lifecycle()
     n_entries = len(lc.ledger.entries)
     await lc.submit_bid(Bid(task_id="t", agent_id="a", price=Decimal("41"), eta_s=60.0))
@@ -46,8 +42,6 @@ async def test_double_bid_overwrites_without_economic_effect():
 
 
 def test_concurrent_spend_never_exceeds_cap():
-    from agentmarket.experiments.budget import BudgetGuard, BudgetExceededError
-
     guard = BudgetGuard(per_request=10.0, per_run=10.0, total=10.0, run_id="race")
     errors: list[str] = []
 

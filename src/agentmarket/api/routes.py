@@ -8,14 +8,22 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import Depends, FastAPI, WebSocket
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
+from agentmarket import obs
 from agentmarket.api import state
 from agentmarket.core.models import Bid, Task
 from agentmarket.security.auth import KeyStore, Principal, require_self_or_roles
 from agentmarket.security.deps import app_error_handler, get_principal, rate_limited, require_roles
 from agentmarket.security.errors import AppError, RateLimitError
+
+try:
+    from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+
+    _HAS_PROM = True
+except ImportError:
+    _HAS_PROM = False
 from agentmarket.security.ratelimit import default_limiter
 
 
@@ -91,8 +99,6 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
     @app.middleware("http")
     async def _observe(request: Any, call_next: Any) -> Any:
         """Correlation ID, latency histogram, structured access log."""
-        from agentmarket import obs
-
         correlation = request.headers.get("x-request-id", "") or obs.new_correlation_id()
         route = request.url.path
         with obs.timed(obs.request_latency, {"route": route}):
@@ -221,14 +227,9 @@ def create_app(lifespan: Any | None = None, auth_store: KeyStore | None = None) 
     @app.get("/metrics")
     def metrics() -> Any:
         """Prometheus exposition (degraded message without the extra)."""
-        try:
-            from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-
-            from fastapi.responses import Response as _Response
-
-            return _Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
-        except ImportError:
+        if not _HAS_PROM:
             return {"metrics": "prometheus_client not installed"}
+        return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
     @app.get("/readyz")
     def readyz() -> dict[str, object]:

@@ -18,6 +18,7 @@ import uvicorn
 
 from agentmarket.api import state
 from agentmarket.api.routes import create_app
+from agentmarket.experiments.http import ClientManager
 from agentmarket.security.auth import KeyStore
 from agentmarket.security.dbkeys import DbKeyStore
 from agentmarket.store.db import Database
@@ -30,8 +31,6 @@ _db_key_store: DbKeyStore | None = None
 async def lifespan(app: object) -> AsyncIterator[None]:
     """Startup: attach durable sink + rebuild prior state when configured."""
     del app
-    from agentmarket.experiments.http import ClientManager
-
     manager = ClientManager()
     await manager.client()  # warm the shared pool
     db_url = os.environ.get("DATABASE_URL")

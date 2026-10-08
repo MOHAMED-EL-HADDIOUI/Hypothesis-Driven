@@ -1,9 +1,7 @@
 """Observability: request IDs, metrics endpoint, secret-free logs."""
 
-import json
-
+import structlog
 from fastapi.testclient import TestClient
-from structlog.testing import capture_logs
 
 from agentmarket import obs
 from agentmarket.api import state
@@ -25,8 +23,6 @@ def test_request_id_echoed_and_metrics_exposed():
 
 
 def test_secret_fields_scrubbed_from_logs():
-    import structlog
-
     assert any(getattr(p, "__name__", "") == "_drop_secrets"
                for p in structlog.get_config()["processors"])
     event = {"event": "key created", "api_key": "amk-secret-value",

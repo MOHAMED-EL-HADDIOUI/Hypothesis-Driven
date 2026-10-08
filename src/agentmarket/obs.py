@@ -21,9 +21,11 @@ if TYPE_CHECKING:
     from structlog.typing import EventDict, WrappedLogger
 
 try:
-    from opentelemetry import trace as _otel_trace
+    from opentelemetry import trace as _otel_trace_mod
+
+    _otel_trace: Any = _otel_trace_mod
 except ImportError:
-    _otel_trace: Any = None
+    _otel_trace = None
 
 _configured = False
 

@@ -7,12 +7,10 @@ leak assertion for tests.
 
 from __future__ import annotations
 
-import anyio
-import httpx
 from typing import Any
 
-
-class ClientManager:
+import anyio
+import httpx
 
 
 class ClientManager:

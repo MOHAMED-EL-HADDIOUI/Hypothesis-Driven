@@ -117,6 +117,12 @@ ignore = [
     "RUF002",  # Greek letters in math docstrings (α/β/γ) are intentional
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# B008 flags FastAPI's canonical Depends(...) default idiom; deviating would
+# break the framework contract, so it is waived for route/dependency modules.
+"src/agentmarket/api/routes.py" = ["B008"]
+"src/agentmarket/security/deps.py" = ["B008"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 

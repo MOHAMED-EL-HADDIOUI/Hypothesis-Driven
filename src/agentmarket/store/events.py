@@ -32,6 +32,25 @@ def _payload_json(payload: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def event_to_row(event: Event) -> StoredEvent:
+    """Convert a domain event to its durable row (shared by sink + bulk load)."""
+    payload = _payload_json(event.payload)
+    ts = event.ts if isinstance(event.ts, datetime) else datetime.fromisoformat(str(event.ts))
+    return StoredEvent(
+        event_id=str(uuid.uuid4()),
+        run_id=event.run_id,
+        event_type=event.type.value,
+        aggregate_id=str(event.payload.get("task_id", event.payload.get("agent_id", ""))),
+        actor_id=event.payload.get("agent_id"),
+        ts=ts,
+        schema_version=1,
+        correlation_id=f"{event.run_id}:{event.seq}",
+        causation_id=None,
+        payload=payload,
+        checksum=checksum_of(payload),
+    )
+
+
 class SqlEventSink:
     """Blocking, ordered, durable event sink."""
 
@@ -55,22 +74,8 @@ class SqlEventSink:
                 self._queue.task_done()
 
     async def _write(self, event: Event) -> None:
-        payload = _payload_json(event.payload)
-        ts = event.ts if isinstance(event.ts, datetime) else datetime.fromisoformat(str(event.ts))
         async with self._db.session() as session:
-            session.add(StoredEvent(
-                event_id=str(uuid.uuid4()),
-                run_id=event.run_id,
-                event_type=event.type.value,
-                aggregate_id=str(event.payload.get("task_id", event.payload.get("agent_id", ""))),
-                actor_id=event.payload.get("agent_id"),
-                ts=ts,
-                schema_version=1,
-                correlation_id=f"{event.run_id}:{event.seq}",
-                causation_id=None,
-                payload=payload,
-                checksum=checksum_of(payload),
-            ))
+            session.add(event_to_row(event))
 
     def save(self, event: Event) -> None:
         """Persist one event; returns after commit (or raises)."""

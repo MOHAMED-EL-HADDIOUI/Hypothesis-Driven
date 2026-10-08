@@ -65,9 +65,12 @@ class MarketLifecycle:
         self.tasks[task.id] = task
         self.bids[task.id] = []
         self.log.append(
-            ts, EventType.TASK_POSTED, {"task_id": task.id, "poster_id": task.poster_id}
+            ts, EventType.TASK_POSTED, {"task_id": task.id, "poster_id": task.poster_id,
+                                        "skill": task.skill, "budget": task.budget,
+                                        "q_min": task.q_min}
         )
-        self.log.append(ts, EventType.ESCROW_LOCKED, {"task_id": task.id, "amount": task.budget})
+        self.log.append(ts, EventType.ESCROW_LOCKED, {"task_id": task.id, "poster_id": task.poster_id,
+                                                      "amount": task.budget})
         return task
 
     async def open_auction(self, task_id: str) -> None:
@@ -96,7 +99,10 @@ class MarketLifecycle:
         self.log.append(
             ts,
             EventType.AUCTION_CLEARED,
-            {"task_id": task_id, "winner_id": result.award.agent_id if result.award else None},
+            {"task_id": task_id, "winner_id": result.award.agent_id if result.award else None,
+             "pay": result.award.pay if result.award else None, "seed": seed,
+             "bids": [{"agent_id": b.agent_id, "price": b.price, "eta_s": b.eta_s}
+                      for b in self.bids.get(task_id, [])]},
         )
         if result.award is None:
             return None
@@ -109,15 +115,18 @@ class MarketLifecycle:
         self.awards[task_id] = award
         task.state = TaskState.EXECUTING
         self.log.append(
-            ts, EventType.TASK_AWARDED, {"task_id": task_id, "agent_id": award.agent_id}
+            ts, EventType.TASK_AWARDED, {"task_id": task_id, "agent_id": award.agent_id,
+                                         "pay": award.pay, "stake": stake}
         )
-        self.log.append(ts, EventType.STAKE_LOCKED, {"task_id": task_id, "amount": stake})
+        self.log.append(ts, EventType.STAKE_LOCKED, {"task_id": task_id, "agent_id": award.agent_id,
+                                                     "amount": stake})
         return award
 
     async def submit_result(self, task_id: str, result: dict[str, object]) -> None:
         self.results[task_id] = result
         self.tasks[task_id].state = TaskState.SUBMITTED
-        self.log.append(self._now(), EventType.RESULT_SUBMITTED, {"task_id": task_id})
+        self.log.append(self._now(), EventType.RESULT_SUBMITTED,
+                        {"task_id": task_id, "result": result})
 
     async def evaluate_and_settle(self, task_id: str, score: float) -> None:
         task = self.tasks[task_id]
@@ -127,13 +136,18 @@ class MarketLifecycle:
         rep = self.reputation.get_or_default(award.agent_id, task.skill)
         self.reputation.update(award.agent_id, task.skill, score, ts)
         _ = rep
-        self.log.append(ts, EventType.EVALUATION_DONE, {"task_id": task_id, "score": score})
+        self.log.append(ts, EventType.EVALUATION_DONE, {"task_id": task_id, "score": score,
+                                                            "agent_id": award.agent_id})
         if score >= task.q_min:
             out = self.transfers.settle_success(self.ledger, task, award, score, ts)
             self.ledger = out.ledger
             task.state = TaskState.SETTLED
+            self.log.append(ts, EventType.STAKE_RETURNED,
+                            {"task_id": task_id, "agent_id": award.agent_id})
             self.log.append(
-                ts, EventType.PAYMENT_SETTLED, {"task_id": task_id, "pay": out.agent_pay}
+                ts, EventType.PAYMENT_SETTLED, {"task_id": task_id, "agent_id": award.agent_id,
+                                                "pay": out.agent_pay,
+                                                "refund": out.poster_refund}
             )
         else:
             self.ledger = self.transfers.settle_failure(self.ledger, task, award, ts)
@@ -156,9 +170,19 @@ class MarketLifecycle:
         award = Award(task_id=task_id, agent_id=agent_id, pay=price, stake=stake)
         self.awards[task_id] = award
         task.state = TaskState.EXECUTING
-        self.log.append(ts, EventType.TASK_AWARDED, {"task_id": task_id, "agent_id": agent_id})
-        self.log.append(ts, EventType.STAKE_LOCKED, {"task_id": task_id, "amount": stake})
+        self.log.append(ts, EventType.TASK_AWARDED, {"task_id": task_id, "agent_id": agent_id,
+                                                     "pay": price, "stake": stake})
+        self.log.append(ts, EventType.STAKE_LOCKED, {"task_id": task_id, "agent_id": agent_id,
+                                                     "amount": stake})
         return award
+
+    def fund_poster(self, poster_id: str, amount: Decimal, ref_task: str | None = None) -> None:
+        """Fund a poster with an auditable grant event (replayable funding)."""
+        ts = self._now()
+        self.ledger = self.ledger.grant(poster_id, amount, ts,
+                                        idem_key=f"fund_{poster_id}_{ref_task or 'seed'}")
+        self.log.append(ts, EventType.GRANT_ISSUED, {"account": poster_id, "amount": amount,
+                                                     "ref_task": ref_task})
 
     def register_agent(self, agent_id: str, skills: dict[str, float], tier: str = "small") -> None:
         """S4 join: capability-card prior + bootstrap grant + event."""
@@ -168,8 +192,12 @@ class MarketLifecycle:
             rep = self.reputation.engine.initialize_from_card(agent_id, skill, card, ts)
             self.reputation._reps[(agent_id, skill)] = rep
         self.agent_status[agent_id] = "active"
-        self.ledger = self.ledger.grant(agent_id, Decimal("1000"), ts)
-        self.log.append(ts, EventType.AGENT_REGISTERED, {"agent_id": agent_id})
+        self.ledger = self.ledger.grant(agent_id, Decimal("1000"), ts,
+                                        idem_key=f"grant_{agent_id}_bootstrap")
+        self.log.append(ts, EventType.AGENT_REGISTERED, {"agent_id": agent_id,
+                                                         "skills": skills, "tier": tier})
+        self.log.append(ts, EventType.GRANT_ISSUED, {"account": agent_id,
+                                                     "amount": Decimal("1000")})
 
     def freeze_agent(self, agent_id: str) -> None:
         """S4 leave / risk freeze: read-only detectors decide, this enforces."""
@@ -199,6 +227,8 @@ class MarketLifecycle:
         task.budget = task.budget + extra
         task.state = TaskState.POSTED
         self.bids[task_id] = []
+        self.log.append(ts, EventType.ESCROW_LOCKED, {"task_id": task_id, "poster_id": task.poster_id,
+                                                      "amount": extra, "bump": n})
         self.log.append(ts, EventType.TASK_REPOSTED, {"task_id": task_id, "budget": task.budget})
 
     def apply_epoch(
@@ -207,15 +237,19 @@ class MarketLifecycle:
         """Monetary policy per epoch (spec §3.6): demurrage, refill, cap."""
         stamp = ts or self._now()
         for aid in agent_ids:
-            self.ledger, _ = self.ledger.apply_demurrage(
+            self.ledger, taxed = self.ledger.apply_demurrage(
                 aid, self.demurrage_rate, self.demurrage_threshold, stamp
             )
+            if taxed > 0:
+                self.log.append(stamp, EventType.DEMURRAGE_APPLIED,
+                                {"agent_id": aid, "amount": taxed})
             bal = self.ledger.get_balance(aid)
             if bal > self.balance_cap:
                 excess = bal - self.balance_cap
                 self.ledger = self.ledger.transfer(
                     aid, "treasury", excess, "cap", stamp, idem_key=f"cap_{aid}_{stamp.timestamp()}"
                 )
+                self.log.append(stamp, EventType.CAP_APPLIED, {"agent_id": aid, "amount": excess})
         for pid in poster_ids:
             self.ledger = self.ledger.transfer(
                 "treasury",
@@ -225,3 +259,5 @@ class MarketLifecycle:
                 stamp,
                 idem_key=f"refill_{pid}_{stamp.timestamp()}",
             )
+            self.log.append(stamp, EventType.GRANT_ISSUED, {"account": pid,
+                                                            "amount": self.poster_refill})

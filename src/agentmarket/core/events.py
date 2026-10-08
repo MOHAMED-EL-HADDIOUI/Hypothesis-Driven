@@ -27,6 +27,8 @@ class EventType(StrEnum):
     EVALUATION_DONE = "evaluation_done"
     PAYMENT_SETTLED = "payment_settled"
     STAKE_SLASHED = "stake_slashed"
+    STAKE_RETURNED = "stake_returned"
+    CAP_APPLIED = "cap_applied"
     TASK_REPOSTED = "task_reposted"
     TASK_EXPIRED = "task_expired"
     TASK_FAILED = "task_failed"

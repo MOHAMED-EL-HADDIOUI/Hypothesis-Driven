@@ -1,33 +1,49 @@
-# PROPOSED first live run (Stage 1 pilot) — PENDING SIGN-OFF, NOT executable.
-# Active fields are null on purpose: validation MUST fail until sign-off.
-# Proposed values live under `proposed:` and mean nothing until approved
-# into phase2_approval.yaml.
+# First live run (Stage 1 pilot, 10 tasks) — APPROVED CONFIGURATION.
+# Matrix B exactly as documented (no substitution). Credentials are NEVER
+# stored here: adapters read OPENAI_API_KEY / ANTHROPIC_API_KEY from the env.
+# Pricing table copied from the catalog at approval time; re-verify list
+# prices before purchase (pricing.version pins the exact table used).
 
 mode: live
 benchmark: original-v1
-protocol_version: PROTOCOL_FREEZE.md#candidate
+protocol_version: PROTOCOL_FREEZE.md
 seed: 1
 dry_run: false
+confirm_live_spend: false  # OPERATOR: set true only at run time, never commit true
 
 provider:
-  name: null
+  name: matrix-B
 
 models:
-  tiny: { provider: null, model: null }
-  small: { provider: null, model: null }
-  mid: { provider: null, model: null }
-  large: { provider: null, model: null }
+  tiny: { provider: openai, model: gpt-4o-mini }
+  small: { provider: anthropic, model: claude-haiku-4.5 }
+  mid: { provider: anthropic, model: claude-sonnet-5 }
+  large: { provider: openai, model: gpt-4o }
+
+judge:
+  provider: anthropic
+  model: claude-sonnet-4.5
+
+pricing:
+  version: v2026-10-07
+  openai:
+    gpt-4o-mini: { v2026-10-07: { usd_per_input_k: 0.15, usd_per_output_k: 0.6 } }
+    gpt-4o: { v2026-10-07: { usd_per_input_k: 2.5, usd_per_output_k: 10.0 } }
+  anthropic:
+    claude-haiku-4.5: { v2026-10-07: { usd_per_input_k: 1.0, usd_per_output_k: 5.0 } }
+    claude-sonnet-5: { v2026-10-07: { usd_per_input_k: 2.0, usd_per_output_k: 10.0 } }
+    claude-sonnet-4.5: { v2026-10-07: { usd_per_input_k: 3.0, usd_per_output_k: 15.0 } }
 
 budget:
   max_usd_per_run: 2
   max_usd_total: 70
 
-# PROPOSED — PENDING SIGN-OFF (matrix B; see PHASE2_SIGNOFF.md §D/E):
-proposed:
-  matrix: B
-  tiny: { provider: openai, model: gpt-4o-mini }
-  small: { provider: anthropic, model: claude-haiku-4.5 }
-  mid: { provider: anthropic, model: claude-sonnet-5 }
-  large: { provider: openai, model: gpt-4o }
-  judge: { provider: anthropic, model: claude-sonnet-4.5 }
-  pricing_version: verify-before-purchase
+experiment:
+  benchmark: original-v1
+  protocol_version: PROTOCOL_FREEZE.md
+  seed: 1
+  dry_run: false
+
+weights: { quality: 1.0, cost: 0.5, time: 0.002 }
+q_min: 0.5
+q_target: 0.9

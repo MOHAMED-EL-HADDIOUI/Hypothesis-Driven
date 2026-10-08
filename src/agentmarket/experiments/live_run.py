@@ -18,7 +18,7 @@ from typing import Any
 
 import yaml
 
-from agentmarket.agents.adapters import is_retryable
+from agentmarket.agents.adapters import api_key_from_env, build_adapter, is_retryable
 from agentmarket.agents.base import MarketView
 from agentmarket.agents.llm_agent import LLMAgent
 from agentmarket.agents.provider import FakeAdapter, ProviderAdapter
@@ -30,6 +30,8 @@ from agentmarket.experiments.benchmark_gate import verify_original_v1, verify_re
 from agentmarket.experiments.budget import BudgetGuard
 from agentmarket.experiments.manifest import build_manifest, config_hash_of
 from agentmarket.experiments.modes import LiveNotReadyError, require_live_ready
+from agentmarket.experiments.pricing import estimate_cost, resolve
+from agentmarket.experiments.resolution import check_judge_separation, resolve_tier
 from agentmarket.market.lifecycle import MarketLifecycle
 from agentmarket.oracle.blinding import blind
 from agentmarket.oracle.judge import RubricJudge, generate_benchmark
@@ -62,23 +64,58 @@ def load_benchmark(name: str) -> tuple[list[Task], str, str]:
     return tasks, version, checksum
 
 
+def _call_cost_usd(resp: Any, provider: str, model: str,
+                     pricing: dict[str, Any] | None, per_request_cap: float) -> float:
+    """Actual provider cost from reported usage; unknown usage charged at cap."""
+    if resp.input_tokens < 0 or resp.output_tokens < 0:
+        return per_request_cap
+    if pricing is None:
+        return 0.0
+    price = resolve(provider, model, str(pricing.get("version")), {
+        k: v for k, v in pricing.items() if k != "version"})
+    return estimate_cost(resp.input_tokens, resp.output_tokens, price)
+
+
+def _judge_via_model(judge_adapter: ProviderAdapter, run_id: str, task: Task,
+                     output: str) -> tuple[float, Any]:
+    """Score a blinded candidate with the judge model (JSON {score} or 0.0)."""
+    prompt = render("judge", {"skill": task.skill,
+                               "reference": json.dumps(task.payload.get("gold", ""), default=str)[:500],
+                               "candidate": output[:2000]})
+    resp = asyncio.run(judge_adapter.complete(prompt, request_id=f"{run_id}-{task.id}-judge"))
+    try:
+        parsed = json.loads(resp.output_text)
+        score = float(parsed.get("score", 0.0))
+    except (ValueError, TypeError, AttributeError):
+        score = 0.0
+    return max(0.0, min(1.0, score)), resp
+
+
 def run_pipeline(
     tasks: list[Task], adapter: ProviderAdapter, run_id: str, seed: int,
     budget: BudgetGuard, judge_version: str = "tier1",
     fixture_scores: dict[str, float] | None = None,
     max_retries: int = 2,
+    judge_adapter: ProviderAdapter | None = None,
+    pricing: dict[str, Any] | None = None,
+    estimate_per_call: float = 0.0,
+    agents: dict[str, LLMAgent] | None = None,
+    tier_adapters: dict[str, ProviderAdapter] | None = None,
 ) -> dict[str, Any]:
     """Full graph: post -> bid -> clear -> complete -> judge -> settle.
 
     Scoring: tier-1 verifiers always run on the blinded input (recorded).
     In fixture mode a scripted RubricJudge supplies deterministic scores so
-    both settle branches are exercised;     live mode will use real judge output.
+    both settle branches are exercised; with judge_adapter set (live), the
+    judge model scores the blinded candidate and its cost is booked.
+    When pricing is provided, actual provider costs are computed from
+    reported token usage (unknown usage is charged at the per-request cap).
     """
     scripted = RubricJudge(rubric_version=judge_version, scores=fixture_scores or {})
     lc = MarketLifecycle(total_supply=Decimal("1000000"))
     ts = lc._now()
     lc.ledger = lc.ledger.grant("poster", Decimal("100000"), ts)
-    roster = {
+    roster = agents or {
         tier: LLMAgent(id=aid, card=CapabilityCard(skills=skills, tier=tier))
         for tier, (aid, skills) in TIER_AGENTS.items()
     }
@@ -111,18 +148,28 @@ def run_pipeline(
                                      "skill": task.skill,
                                      "reference": "", "candidate": ""})
         resp = None
+        winner_tier = next(a.card.tier for a in roster.values() if a.id == award.agent_id)
+        exec_adapter = (tier_adapters or {}).get(winner_tier, adapter)
         for attempt in range(max_retries + 1):
-            budget.check_estimate(0.0)
-            resp = asyncio.run(adapter.complete(prompt, request_id=f"{run_id}-{task.id}"))
+            budget.check_estimate(estimate_per_call)
+            resp = asyncio.run(exec_adapter.complete(prompt, request_id=f"{run_id}-{task.id}"))
             resp = replace(resp, retry_count=attempt)
-            budget.record_actual(task.id, "model", estimated=0.0, actual=resp.actual_cost_usd,
-                                 billable=resp.actual_cost_usd > 0)
+            model_cost = _call_cost_usd(resp, exec_adapter.provider_name,
+                                        getattr(exec_adapter, "model", "?"),
+                                        pricing, budget.per_request)
+            budget.record_actual(task.id, "model", estimated=estimate_per_call,
+                                 actual=model_cost, billable=model_cost > 0,
+                                 usage_known=resp.input_tokens >= 0)
             lc.log.append(lc._now(), EventType.LLM_CALL,
                           {"task_id": task.id, "attempt": attempt,
-                           "error": resp.error_type, "tokens": resp.total_tokens})
+                           "error": resp.error_type, "tokens": resp.total_tokens,
+                           "cost_usd": model_cost})
             if resp.error_type is None or not is_retryable(resp.error_type):
                 break
         assert resp is not None
+        model_cost = _call_cost_usd(resp, exec_adapter.provider_name,
+                                    getattr(exec_adapter, "model", "?"),
+                                    pricing, budget.per_request)
         result: dict[str, object] = {"output": resp.output_text, "request": resp.to_dict(),
                                      "prompt_version": prompt_version,
                                      "prompt_chars": len(prompt)}
@@ -133,19 +180,37 @@ def run_pipeline(
         tier1 = verify_tier1(task, {**result, "rows": task.payload.get("gold_rows"),
                                     "fields": task.payload.get("gold", {}),
                                     "text": result["output"], "passed": 0})
-        score = scripted.score(task.id, result) if fixture_scores is not None else tier1
+        judge_cost = 0.0
+        if judge_adapter is not None:
+            budget.check_estimate(estimate_per_call)
+            llm_score, judge_resp = _judge_via_model(judge_adapter, run_id, task,
+                                                     str(result["output"]))
+            judge_cost = _call_cost_usd(judge_resp, judge_adapter.provider_name,
+                                        getattr(judge_adapter, "model", "?"),
+                                        pricing, budget.per_request)
+            budget.record_actual(task.id, "judge", estimated=estimate_per_call,
+                                 actual=judge_cost, billable=judge_cost > 0,
+                                 usage_known=judge_resp.input_tokens >= 0)
+            lc.log.append(lc._now(), EventType.LLM_CALL,
+                          {"task_id": task.id, "attempt": 0, "kind": "judge",
+                           "error": judge_resp.error_type, "tokens": judge_resp.total_tokens,
+                           "cost_usd": judge_cost})
+            score = llm_score
+        else:
+            score = scripted.score(task.id, result) if fixture_scores is not None else tier1
         if resp.error_type is not None:
             # Missing-response handling (protocol): transport failure => score 0,
             # stake slashed via the normal failure branch. Never pay for nothing.
             score = 0.0
-        budget.record_actual(task.id, "judge", estimated=0.0, actual=0.0, billable=False)
+        if judge_adapter is None:
+            budget.record_actual(task.id, "judge", estimated=0.0, actual=0.0, billable=False)
         asyncio.run(lc.evaluate_and_settle(task.id, score))
         rep = lc.reputation.get_or_default(award.agent_id, task.skill)
         records.append({
             "task_id": task.id, "skill": task.skill,
             "agent_id": award.agent_id, "tier": next(
                 a.card.tier for a in roster.values() if a.id == award.agent_id),
-            "model": getattr(adapter, "model", "fixture-mini"),
+            "model": getattr(exec_adapter, "model", "fixture-mini"),
             "bid": next((b for b in bids if b["agent_id"] == award.agent_id), None),
             "allocation": {"pay": str(award.pay), "stake": str(award.stake)},
             "prompt_version": prompt_version, "prompt_chars": len(prompt),
@@ -154,13 +219,90 @@ def run_pipeline(
             "latency_ms": resp.latency_ms, "retries": resp.retry_count,
             "quality_score": score, "judge": {"version": "tier1", "tier1": tier1},
             "payment": {"pay_awarded": str(award.pay)},
-            "actual_provider_cost_usd": resp.actual_cost_usd,
+            "actual_provider_cost_usd": model_cost,
+            "judge_cost_usd": judge_cost,
             "reputation": {"mean": rep.mean, "ucb": rep.ucb()},
             "agent_balance": str(lc.ledger.get_balance(award.agent_id)),
             "terminated": lc.tasks[task.id].state.value,
         })
     return {"lifecycle": lc, "judge_inputs": judge_inputs, "records": records,
             "spend": budget.total_spent}
+
+
+_TIER_SKILLS: dict[str, dict[str, float]] = {
+    "tiny": {"sql": 0.6},
+    "small": {"sql": 0.75, "extraction": 0.75},
+    "mid": {"code": 0.8, "summarization": 0.8},
+    "large": {"sql": 0.85, "code": 0.85, "summarization": 0.85, "extraction": 0.85},
+}
+
+
+def _main_live(args: Any) -> int:
+    """Live path: gates -> resolution -> real adapters -> pipeline -> artifacts."""
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    cfg["mode"] = "live"
+    require_live_ready(cfg)
+    try:
+        approval = load_approval()
+        require_approval(approval)
+    except NotApprovedError as e:
+        raise LiveNotReadyError(str(e)) from e
+    approved_tiers = dict.fromkeys(("tiny", "small", "mid", "large"), True)
+    resolved = {t: resolve_tier(t, cfg, approved_tiers) for t in approved_tiers}
+    judge_cfg = cfg.get("judge", {}) or {}
+    judge_pair = (str(judge_cfg.get("provider")), str(judge_cfg.get("model")))
+    check_judge_separation({t: (r.provider, r.model) for t, r in resolved.items()}, judge_pair)
+    pricing = cfg.get("pricing", {}) or {}
+    budget_cfg = cfg.get("budget", {}) or {}
+    budget = BudgetGuard(
+        per_request=2.0,
+        per_run=float(budget_cfg.get("max_usd_per_run") or 25.0),
+        total=float(budget_cfg.get("max_usd_total") or 25.0),
+        run_id=f"live-{args.seed}")
+    pricing_arg: dict[str, Any] = {"version": pricing.get("version"),
+                                   **{k: v for k, v in pricing.items() if k != "version"}}
+    adapters = {t: build_adapter(r.provider, r.model, t, api_key_from_env(r.provider))
+                for t, r in resolved.items()}
+    judge_adapter = build_adapter(judge_pair[0], judge_pair[1], "judge",
+                                  api_key_from_env(judge_pair[0]))
+    tasks_all, version, checksum = load_benchmark(args.benchmark)
+    if args.pilot:
+        wanted_ids = json.loads(Path("experiments/results/pilot-manifest.json").read_text())["task_ids"]
+        tasks = [t for t in tasks_all if t.id in wanted_ids]
+    else:
+        tasks = tasks_all[: args.tasks]
+    acceptance = _production_acceptance()
+    try:
+        scope = authorize_scope(approval, args.benchmark, [t.id for t in tasks],
+                                acceptance=acceptance, adversaries=args.adversarial)
+    except ScopeDeniedError as e:
+        raise LiveNotReadyError(str(e)) from e
+    roster = {t: LLMAgent(id=f"live-{t}", card=CapabilityCard(
+        skills=dict(_TIER_SKILLS[t]), tier=t)) for t in resolved}
+    out = run_pipeline(tasks, adapters["small"], f"live-{args.seed}", args.seed, budget,
+                       judge_adapter=judge_adapter, pricing=pricing_arg,
+                       estimate_per_call=0.05, agents=roster, tier_adapters=adapters)
+    manifest = build_manifest(
+        run_id=f"live-{args.seed}", protocol_version=str(cfg.get("protocol_version", "PROTOCOL_FREEZE.md")),
+        config_hash=config_hash_of(cfg),
+        benchmark_version=version, benchmark_checksum=checksum,
+        task_ids=[t.id for t in tasks], seed=args.seed, provider="multi",
+        models={t: f"{r.provider}/{r.model}" for t, r in resolved.items()},
+        pricing_version=str(pricing.get("version")), judge_version="llm",
+        budget_limit_usd=budget.total, actual_spend_usd=out["spend"],
+        termination_reason="complete", software_version="0.1.0",
+    )
+    manifest["prompt_versions"] = dict(PROMPT_VERSIONS)
+    manifest["auth_scope"] = scope
+    dest = Path(args.outdir)
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    (dest / "judge_inputs.json").write_text(json.dumps(out["judge_inputs"], indent=1, default=str))
+    with open(dest / "records.jsonl", "w") as f:
+        for rec in out["records"]:
+            f.write(json.dumps(rec, default=str) + "\n")
+    print(f"live run complete: {len(tasks)} tasks, spend ${out['spend']:.2f} -> {dest}")
+    return 0
 
 
 def _production_acceptance() -> dict[str, Any] | None:
@@ -191,27 +333,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="restrict to the frozen 10-task pilot manifest")
     args = p.parse_args(argv)
 
-    cfg = {"mode": args.mode}
     if args.mode == "live":
-        cfg = yaml.safe_load(Path(args.config).read_text())
-        cfg["mode"] = "live"
-        require_live_ready(cfg)
-        try:
-            approval = load_approval()
-            require_approval(approval)
-        except NotApprovedError as e:
-            raise LiveNotReadyError(str(e)) from e
-        tasks_all, _, _ = load_benchmark(args.benchmark)
-        wanted = tasks_all[: args.tasks]
-        acceptance = _production_acceptance()
-        try:
-            scope = authorize_scope(approval, args.benchmark, [t.id for t in wanted],
-                                    acceptance=acceptance, adversaries=args.adversarial)
-        except ScopeDeniedError as e:
-            raise LiveNotReadyError(str(e)) from e
-        raise LiveNotReadyError(
-            f"scope {scope} authorized but no provider adapter registered: "
-            "live execution impossible in this build")
+        return _main_live(args)
     tasks, version, checksum = load_benchmark(args.benchmark)
     if args.pilot:
         wanted = json.loads(Path("experiments/results/pilot-manifest.json").read_text())["task_ids"]

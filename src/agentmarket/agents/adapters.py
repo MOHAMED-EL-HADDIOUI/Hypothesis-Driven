@@ -8,9 +8,12 @@ engine never imports SDK objects — only LLMResponse/ProviderAdapter.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -225,3 +228,54 @@ def api_key_from_env(provider: str) -> str:
     if not value:
         raise CredentialError(f"missing credential: {var} is not set")
     return value
+
+
+def urllib_transport() -> Transport:
+    """Stdlib HTTPS transport (constructed ONLY on the live path).
+
+    Raises TimeoutError / ConnectionError / OSError on failure so the
+    adapter normalizes them; HTTP error bodies are parsed as JSON when
+    possible, otherwise classified by status code.
+    """
+
+    def send(url: str, headers: dict[str, str], body: dict[str, Any],
+             timeout: float) -> tuple[int, dict[str, Any]]:
+        data = json.dumps(body).encode()
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                try:
+                    payload = json.loads(raw) if raw else {}
+                except ValueError:
+                    payload = {}
+                return resp.status, payload if isinstance(payload, dict) else {}
+        except urllib.error.HTTPError as e:
+            try:
+                payload = json.loads(e.read().decode("utf-8", errors="replace") or "{}")
+            except ValueError:
+                payload = {}
+            return e.code, payload if isinstance(payload, dict) else {}
+        except TimeoutError:
+            raise
+        except (ConnectionError, OSError):
+            raise
+
+    return send
+
+
+def build_adapter(provider: str, model: str, tier: str, api_key: str,
+                  timeout_s: float = 120.0) -> ProviderAdapter:
+    """Construct the real adapter for a provider (live path only).
+
+    Google has no REST adapter in this build: requesting one raises instead
+    of substituting another model.
+    """
+    transport = urllib_transport()
+    if provider == "openai":
+        return OpenAIAdapter(model=model, tier=tier, api_key=api_key,
+                             transport=transport, timeout_s=timeout_s)
+    if provider == "anthropic":
+        return AnthropicAdapter(model=model, tier=tier, api_key=api_key,
+                                transport=transport, timeout_s=timeout_s)
+    raise CredentialError(f"no adapter registered for provider {provider}: refusing substitution")

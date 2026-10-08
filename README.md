@@ -1,12 +1,13 @@
 <div align="center">
 
-<img src="docs/logo.svg" alt="AgentMarket logo" width="128" />
+<img src="docs/logo.svg" alt="Hypothesis-Driven logo" width="128" />
 
-# AgentMarket
+# Hypothesis-Driven
 
-**Prices as control.** A multi-agent system where heterogeneous AI agents are
-coordinated by an internal market — budgets, auctions, prices, reputation —
-instead of a central manager.
+**Prices as control.** A hypothesis-driven research project into multi-agent
+systems where heterogeneous AI agents are coordinated by an internal market —
+budgets, auctions, prices, reputation — instead of a central manager.
+Its reference implementation is the **AgentMarket** engine.
 
 [![CI](https://github.com/MOHAMED-EL-HADDIOUI/Hypothesis-Driven/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMED-EL-HADDIOUI/Hypothesis-Driven/actions)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)

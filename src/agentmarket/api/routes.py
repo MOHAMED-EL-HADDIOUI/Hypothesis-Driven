@@ -45,14 +45,14 @@ def _lc() -> Any:
     return state.lifecycle
 
 
-def _ensure_poster(poster_id: str, budget: Decimal) -> None:
+def _ensure_poster(poster_id: str, budget: Decimal, ref_task: str | None = None) -> None:
     lc = _lc()
     if lc.ledger.get_balance(poster_id) < budget:
-        lc.ledger = lc.ledger.grant(poster_id, budget, lc._now())
+        lc.fund_poster(poster_id, budget, ref_task=ref_task)
 
 
-def create_app() -> FastAPI:
-    app = FastAPI(title="AgentMarket")
+def create_app(lifespan: Any | None = None) -> FastAPI:
+    app = FastAPI(title="AgentMarket", lifespan=lifespan)
 
     @app.post("/v1/agents")
     def register(a: AgentIn) -> dict[str, object]:
@@ -65,7 +65,7 @@ def create_app() -> FastAPI:
     def post_task(t: TaskIn) -> dict[str, object]:
         lc = _lc()
         budget = Decimal(t.budget)
-        _ensure_poster(t.poster_id, budget)
+        _ensure_poster(t.poster_id, budget, ref_task=t.id)
         task = Task(id=t.id, skill=t.skill, budget=budget, q_min=t.q_min, poster_id=t.poster_id)
         asyncio.run(lc.post_task(task))
         asyncio.run(lc.open_auction(t.id))
@@ -154,6 +154,28 @@ def create_app() -> FastAPI:
     def get_account(aid: str) -> dict[str, object]:
         lc = _lc()
         return {"id": aid, "balance": str(lc.ledger.get_balance(aid))}
+
+    @app.get("/healthz")
+    def healthz() -> dict[str, str]:
+        """Liveness: process is alive (no dependency checks)."""
+        return {"status": "ok"}
+
+    @app.get("/readyz")
+    def readyz() -> dict[str, object]:
+        """Readiness: verifies the configured database when durable."""
+        database = state.db()
+        if database is None:
+            return {"ready": True, "mode": "memory"}
+        try:
+            async def _probe() -> None:
+                assert database is not None
+                async with database.session():
+                    pass
+
+            asyncio.run(_probe())
+            return {"ready": True, "mode": "durable"}
+        except Exception as exc:
+            return {"ready": False, "mode": "durable", "error": str(exc)}
 
     @app.websocket("/v1/stream")
     async def stream(ws: WebSocket) -> None:

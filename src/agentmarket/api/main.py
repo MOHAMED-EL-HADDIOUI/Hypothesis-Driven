@@ -10,12 +10,27 @@ Run with::
 from __future__ import annotations
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import uvicorn
 
+from agentmarket.api import state
 from agentmarket.api.routes import create_app
 
-app = create_app()
+
+@asynccontextmanager
+async def lifespan(app: object) -> AsyncIterator[None]:
+    """Startup: attach durable sink + rebuild prior state when configured."""
+    del app
+    db_url = os.environ.get("DATABASE_URL")
+    if db_url:
+        state.configure_persistence(db_url)
+        await state.rebuild_default()
+    yield
+
+
+app = create_app(lifespan=lifespan)
 
 
 def main() -> None:

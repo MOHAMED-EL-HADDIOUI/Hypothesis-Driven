@@ -1,11 +1,15 @@
 """Performance smoke: measure, don't speculate (generous bounds)."""
 
+import asyncio
 import time
 
 from fastapi.testclient import TestClient
 
 from agentmarket.api import state
 from agentmarket.api.routes import create_app
+from agentmarket.store.db import Database
+from agentmarket.store.replay import persist_log, rebuild
+from tests.unit.test_replay_build import _run_lifecycle
 
 
 def test_api_latency_smoke():
@@ -24,13 +28,6 @@ def test_api_latency_smoke():
 
 
 def test_replay_time_smoke(tmp_path):
-    import asyncio
-
-    from agentmarket.store.db import Database
-    from agentmarket.store.replay import persist_log, rebuild
-
-    from tests.unit.test_replay_build import _run_lifecycle
-
     async def _go():
         db = Database(f"sqlite+aiosqlite:///{tmp_path}/perf.db")
         await db.init()

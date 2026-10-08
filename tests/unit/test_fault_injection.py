@@ -6,9 +6,11 @@ stubbed. No mocks of the orchestration itself.
 
 import httpx
 import pytest
+from httpx import MockTransport
 
 from agentmarket.agents.adapters import OpenAIAdapter
 from agentmarket.experiments.budget import BudgetGuard
+from agentmarket.experiments.http import ClientManager, async_transport
 
 pytestmark = pytest.mark.asyncio
 
@@ -34,9 +36,7 @@ def _transport(status: int, payload: dict | None = None, exc: Exception | None =
     (400, {"error": {"code": "invalid_request_error"}}, "permanent"),
 ])
 async def test_fault_matrix(status, payload, expected):
-    from httpx import MockTransport
 
-    from agentmarket.experiments.http import ClientManager, async_transport
 
     manager = ClientManager()
     manager._client = httpx.AsyncClient(
@@ -58,9 +58,7 @@ async def test_retryable_fault_retries_and_books_ledger():
             "choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
             "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10}})
 
-    from httpx import MockTransport
 
-    from agentmarket.experiments.http import ClientManager, async_transport
 
     manager = ClientManager()
     manager._client = httpx.AsyncClient(transport=MockTransport(handler))
@@ -74,9 +72,7 @@ async def test_retryable_fault_retries_and_books_ledger():
 
 
 async def test_timeout_maps_and_terminates():
-    from httpx import MockTransport
 
-    from agentmarket.experiments.http import ClientManager, async_transport
 
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.TimeoutException("slow", request=request)

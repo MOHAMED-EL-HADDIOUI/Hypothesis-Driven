@@ -13,6 +13,9 @@ from fastapi.testclient import TestClient
 from agentmarket.api import state
 from agentmarket.api.routes import create_app
 from agentmarket.security.auth import KeyStore
+from agentmarket.store.db import Database
+from agentmarket.store.events import attach_sink
+from agentmarket.store.replay import rebuild, verify_consistency
 
 pytestmark = pytest.mark.e2e
 
@@ -31,10 +34,6 @@ def _h(key: str) -> dict[str, str]:
 
 
 def test_full_lifecycle_e2e(tmp_path):
-    from agentmarket.store.db import Database
-    from agentmarket.store.events import attach_sink
-    from agentmarket.store.replay import rebuild, verify_consistency
-
     client, op, ag = _app()
     url = f"sqlite+aiosqlite:///{tmp_path}/e2e.db"
     db = asyncio.run(_setup(url))
@@ -78,8 +77,6 @@ def test_full_lifecycle_e2e(tmp_path):
 
 
 async def _setup(url: str, init: bool = True):
-    from agentmarket.store.db import Database
-
     db = Database(url)
     if init:
         await db.init()

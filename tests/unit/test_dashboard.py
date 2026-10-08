@@ -1,6 +1,7 @@
 """UI structure tests: required views, states, and accessibility hooks."""
 
 from html.parser import HTMLParser
+from pathlib import Path
 
 
 class Collector(HTMLParser):
@@ -24,10 +25,8 @@ class Collector(HTMLParser):
 
 
 def _collect():
-    with open("dashboard/index.html", encoding="utf-8") as f:
-        html = f.read()
-    with open("dashboard/app.js", encoding="utf-8") as f:
-        js = f.read()
+    html = Path("dashboard/index.html").read_text(encoding="utf-8")
+    js = Path("dashboard/app.js").read_text(encoding="utf-8")
     c = Collector()
     c.feed(html)
     return html, js, c
@@ -54,8 +53,9 @@ def test_states_and_a11y_hooks():
 
 
 def test_ws_resilience_and_tokens():
+    html = Path("dashboard/index.html").read_text(encoding="utf-8")
     _, js, _ = _collect()
     for token in ("backoffMs", "seenSeq", "encodeURIComponent", "--bg"):
-        assert token in js or token in open("dashboard/index.html").read()
+        assert token in js or token in html
     assert "innerHTML" in js  # rendering present (escaped via esc())
     assert "function esc" in js  # XSS escaping helper

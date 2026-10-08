@@ -23,6 +23,9 @@ import uvicorn
 
 from agentmarket.analysis.hypotheses import evaluate as evaluate_hypotheses
 from agentmarket.api.main import _key_store
+from agentmarket.oracle.eval_harness import evaluate_version
+from agentmarket.oracle.judge import generate_benchmark
+from agentmarket.oracle.prompts import PROMPT_VERSIONS
 from agentmarket.security.dbkeys import DbKeyStore
 from agentmarket.seed import seed_market
 from agentmarket.sim.run import run_experiments
@@ -91,6 +94,25 @@ def seed(seed: int, n_per_skill: int) -> None:
     """Register the A1-A9 roster and generate the benchmark."""
     summary = seed_market(seed=seed, n_per_skill=n_per_skill)
     click.echo(json.dumps(summary, indent=2, default=str))
+
+
+@main.group()
+def eval() -> None:
+    """Prompt evaluation harness (structural regression, frozen dataset)."""
+
+
+@eval.command("prompts")
+@click.option("--skill", default=None, help="single skill (default: all)")
+def eval_prompts(skill: str | None) -> None:
+    """Render frozen benchmark tasks per prompt version; report metrics."""
+    skills = [skill] if skill else [s for s in PROMPT_VERSIONS if s != "judge"]
+    out = {}
+    for sk in skills:
+        tasks = [{"payload": t.payload} for t in generate_benchmark(5)]
+        result = evaluate_version(sk, tasks)
+        result.pop("spec", None)
+        out[sk] = result
+    click.echo(json.dumps(out, indent=2, default=str))
 
 
 @main.group()

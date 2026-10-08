@@ -30,11 +30,20 @@ _db_key_store: DbKeyStore | None = None
 async def lifespan(app: object) -> AsyncIterator[None]:
     """Startup: attach durable sink + rebuild prior state when configured."""
     del app
+    from agentmarket.experiments.http import ClientManager
+
+    manager = ClientManager()
+    await manager.client()  # warm the shared pool
     db_url = os.environ.get("DATABASE_URL")
     if db_url:
         state.configure_persistence(db_url)
         await state.rebuild_default()
-    yield
+    try:
+        yield
+    finally:
+        await manager.aclose()  # no leaked sockets or sessions
+        if state.db() is not None:
+            await state.db().close()  # type: ignore[union-attr]
 
 
 app = create_app(lifespan=lifespan)

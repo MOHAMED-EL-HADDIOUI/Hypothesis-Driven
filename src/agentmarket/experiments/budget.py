@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from threading import Lock
 from typing import Any
 
 from agentmarket.agents.caps import KillSwitchError, SpendLedger
@@ -31,6 +32,7 @@ class BudgetGuard:
     ledger: SpendLedger = field(init=False)
     _audit: list[dict[str, Any]] = field(default_factory=list, init=False)
     _spent_total: float = field(default=0.0, init=False)
+    _lock: Lock = field(default_factory=Lock, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.ledger = SpendLedger(
@@ -74,11 +76,19 @@ class BudgetGuard:
             raise BudgetExceededError("global budget exhausted: terminate safely")
         return self._spent_total
 
-    def audit_log(self) -> list[dict[str, Any]]:
-        """Append-only spend trail (returns a copy)."""
-        return list(self._audit)
+    def spend(self, task_id: str, kind: str, estimated: float, actual: float,
+              billable: bool = True, usage_known: bool = True) -> float:
+        """Atomic check-then-book (TOCTOU-safe for concurrent spenders)."""
+        with self._lock:
+            self.check_estimate(estimated)
+            return self.record_actual(task_id, kind, estimated, actual,
+                                      billable=billable, usage_known=usage_known)
 
     @property
     def total_spent(self) -> float:
         """Total booked spend across all tasks/kinds."""
         return self._spent_total
+
+    def audit_log(self) -> list[dict[str, Any]]:
+        """Append-only spend trail (returns a copy)."""
+        return list(self._audit)

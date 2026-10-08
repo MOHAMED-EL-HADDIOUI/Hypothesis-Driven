@@ -141,6 +141,8 @@ class MarketLifecycle:
 
     async def evaluate_and_settle(self, task_id: str, score: float) -> None:
         task = self.tasks[task_id]
+        if task.state in (TaskState.SETTLED, TaskState.FAILED, TaskState.EXPIRED):
+            return  # idempotent: duplicate delivery changes nothing
         award = self.awards[task_id]
         ts = self._now()
         task.state = TaskState.EVALUATING

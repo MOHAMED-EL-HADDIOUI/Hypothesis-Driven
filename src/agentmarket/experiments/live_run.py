@@ -76,13 +76,13 @@ def _call_cost_usd(resp: Any, provider: str, model: str,
     return estimate_cost(resp.input_tokens, resp.output_tokens, price)
 
 
-def _judge_via_model(judge_adapter: ProviderAdapter, run_id: str, task: Task,
-                     output: str) -> tuple[float, Any]:
+async def _ajudge_via_model(judge_adapter: ProviderAdapter, run_id: str, task: Task,
+                      output: str) -> tuple[float, Any]:
     """Score a blinded candidate with the judge model (JSON {score} or 0.0)."""
     prompt = render("judge", {"skill": task.skill,
                                "reference": json.dumps(task.payload.get("gold", ""), default=str)[:500],
                                "candidate": output[:2000]})
-    resp = asyncio.run(judge_adapter.complete(prompt, request_id=f"{run_id}-{task.id}-judge"))
+    resp = await judge_adapter.complete(prompt, request_id=f"{run_id}-{task.id}-judge")
     try:
         parsed = json.loads(resp.output_text)
         score = float(parsed.get("score", 0.0))
@@ -91,7 +91,7 @@ def _judge_via_model(judge_adapter: ProviderAdapter, run_id: str, task: Task,
     return max(0.0, min(1.0, score)), resp
 
 
-def run_pipeline(
+async def arun_pipeline(
     tasks: list[Task], adapter: ProviderAdapter, run_id: str, seed: int,
     budget: BudgetGuard, judge_version: str = "tier1",
     fixture_scores: dict[str, float] | None = None,
@@ -124,16 +124,16 @@ def run_pipeline(
     records: list[dict[str, Any]] = []
     for i, task in enumerate(tasks):
         task.poster_id = "poster"
-        asyncio.run(lc.post_task(task))
-        asyncio.run(lc.open_auction(task.id))
+        await lc.post_task(task)
+        await lc.open_auction(task.id)
         view = MarketView(skill_prices=dict(lc.skill_prices), balance=Decimal("1000"))
         bids = []
         for agent in roster.values():
             bid = agent.decide_bid(task, view)
             if bid is not None:
                 bids.append({"agent_id": bid.agent_id, "price": str(bid.price), "eta_s": bid.eta_s})
-                asyncio.run(lc.submit_bid(bid))
-        award = asyncio.run(lc.clear_auction(task.id, seed=seed + i))
+                await lc.submit_bid(bid)
+        award = await lc.clear_auction(task.id, seed=seed + i)
         if award is None:
             records.append({"task_id": task.id, "terminated": "no_award"})
             continue
@@ -151,7 +151,7 @@ def run_pipeline(
         exec_adapter = (tier_adapters or {}).get(winner_tier, adapter)
         for attempt in range(max_retries + 1):
             budget.check_estimate(estimate_per_call)
-            resp = asyncio.run(exec_adapter.complete(prompt, request_id=f"{run_id}-{task.id}"))
+            resp = await exec_adapter.complete(prompt, request_id=f"{run_id}-{task.id}")
             resp = replace(resp, retry_count=attempt)
             model_cost = _call_cost_usd(resp, exec_adapter.provider_name,
                                         getattr(exec_adapter, "model", "?"),
@@ -172,7 +172,7 @@ def run_pipeline(
         result: dict[str, object] = {"output": resp.output_text, "request": resp.to_dict(),
                                      "prompt_version": prompt_version,
                                      "prompt_chars": len(prompt)}
-        asyncio.run(lc.submit_result(task.id, result))
+        await lc.submit_result(task.id, result)
         ji = blind({"id": task.id, "skill": task.skill, "payload": task.payload},
                    result, {"agent_id": award.agent_id}, rubric_version="tier1")
         judge_inputs.append(ji.to_dict())
@@ -182,7 +182,7 @@ def run_pipeline(
         judge_cost = 0.0
         if judge_adapter is not None:
             budget.check_estimate(estimate_per_call)
-            llm_score, judge_resp = _judge_via_model(judge_adapter, run_id, task,
+            llm_score, judge_resp = await _ajudge_via_model(judge_adapter, run_id, task,
                                                      str(result["output"]))
             judge_cost = _call_cost_usd(judge_resp, judge_adapter.provider_name,
                                         getattr(judge_adapter, "model", "?"),
@@ -203,7 +203,7 @@ def run_pipeline(
             score = 0.0
         if judge_adapter is None:
             budget.record_actual(task.id, "judge", estimated=0.0, actual=0.0, billable=False)
-        asyncio.run(lc.evaluate_and_settle(task.id, score))
+        await lc.evaluate_and_settle(task.id, score)
         rep = lc.reputation.get_or_default(award.agent_id, task.skill)
         records.append({
             "task_id": task.id, "skill": task.skill,
@@ -302,6 +302,23 @@ def _main_live(args: Any) -> int:
             f.write(json.dumps(rec, default=str) + "\n")
     print(f"live run complete: {len(tasks)} tasks, spend ${out['spend']:.2f} -> {dest}")
     return 0
+
+
+def run_pipeline(
+    tasks: list[Task], adapter: ProviderAdapter, run_id: str, seed: int,
+    budget: BudgetGuard, judge_version: str = "tier1",
+    fixture_scores: dict[str, float] | None = None,
+    max_retries: int = 2,
+    judge_adapter: ProviderAdapter | None = None,
+    pricing: dict[str, Any] | None = None,
+    estimate_per_call: float = 0.0,
+    agents: dict[str, LLMAgent] | None = None,
+    tier_adapters: dict[str, ProviderAdapter] | None = None,
+) -> dict[str, Any]:
+    """Synchronous wrapper (single event loop) around :func:`arun_pipeline`."""
+    return asyncio.run(arun_pipeline(
+        tasks, adapter, run_id, seed, budget, judge_version, fixture_scores,
+        max_retries, judge_adapter, pricing, estimate_per_call, agents, tier_adapters))
 
 
 def _production_acceptance() -> dict[str, Any] | None:

@@ -8,6 +8,7 @@ engine never imports SDK objects — only LLMResponse/ProviderAdapter.
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 import re
@@ -103,15 +104,18 @@ class _BaseAdapter:
     def _parse_ok(self, payload: dict[str, Any]) -> tuple[str, int, int, str]:
         raise NotImplementedError
 
-    def _call_once(self, prompt: str, request_id: str) -> LLMResponse:
+    async def _acall_once(self, prompt: str, request_id: str) -> LLMResponse:
         base: dict[str, Any] = {"request_id": request_id, "provider": self.provider_name,
                                 "model": self.model, "tier": self.tier, "input_text": prompt}
         if self._transport is None:
             raise NoTransportError(f"{self.provider_name}: no transport configured; refusing network")
         start = time.perf_counter()
         try:
-            status, payload = self._transport(self._url(), self._headers(),
-                                              self._body(prompt), self.timeout_s)
+            outcome = self._transport(self._url(), self._headers(),
+                                      self._body(prompt), self.timeout_s)
+            if inspect.isawaitable(outcome):
+                outcome = await outcome
+            status, payload = outcome
         except TimeoutError as e:
             raise _TransportError("timeout", redact_api_keys(str(e))) from e
         except ConnectionError as e:
@@ -139,7 +143,7 @@ class _BaseAdapter:
         attempt, last = 0, None
         while True:
             try:
-                resp = self._call_once(prompt, request_id)
+                resp = await self._acall_once(prompt, request_id)
             except _TransportError as e:
                 resp = LLMResponse.failure(e.kind, **{"request_id": request_id,
                     "provider": self.provider_name, "model": self.model,
